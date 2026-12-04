@@ -301,11 +301,11 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   /* ---------- Logo: cada letra é uma camada própria (sem cortes) e gira em cascata ---------- */
   (function(){
     const c=$('#lg'),g=c.getContext('2d');
-    const M=[[0, 0, 597, 456], [427, 89, 122, 341], [547, 12, 225, 422], [714, 48, 263, 408], [956, 42, 269, 399], [1220, 39, 114, 385], [1331, 47, 437, 409]]; // [x,y,w,h] de cada letra no arquivo da logo (1768x456)
+    const M=[[0, 0, 603, 456], [373, 39, 238, 391], [486, 12, 329, 422], [699, 48, 313, 408], [926, 42, 358, 399], [1158, 39, 237, 385], [1268, 47, 500, 409]]; // [x,y,w,h] de cada letra no arquivo da logo (1768x456)
     const K=c.width/1768,AX=232; // eixo do giro (y no arquivo)
-    const PER=7000,FLIP=700,STAG=110,T0=1800;
+    const PER=7000,FLIP=900,STAG=110,T0=1800;
     const L=M.map((m,i)=>{const im=new Image();im.src='assets/logo-'+i+'.webp';return im;});
-    const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const ease=t=>.5-Math.cos(Math.PI*t)/2;
     let t0=performance.now(),idle=false;
     function paint(e){
       g.clearRect(0,0,c.width,c.height);
