@@ -134,7 +134,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 #pacoca .sh{position:absolute;left:2%;right:0;bottom:-4px;height:34px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.85),rgba(0,0,0,.4) 55%,transparent 72%)}
 #pacoca canvas{position:relative;width:100%;height:100%;display:block}
 @keyframes pbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.03)}}
-#fogB{inset:auto 0 0 0;height:240px;background:radial-gradient(ellipse 45% 100% at 30% 100%,rgba(255,120,40,.10),transparent 100%),radial-gradient(ellipse 40% 100% at 80% 100%,rgba(60,40,36,.35),transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent);animation:fogm 9s ease-in-out infinite alternate;pointer-events:none}
+.fogB{inset:auto 0 0 0;height:240px;background:radial-gradient(ellipse 45% 100% at 30% 100%,rgba(255,120,40,.10),transparent 100%),radial-gradient(ellipse 40% 100% at 80% 100%,rgba(60,40,36,.35),transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent);animation:fogm 9s ease-in-out infinite alternate;pointer-events:none}
 @keyframes fogm{from{opacity:.65}to{opacity:1}}
 
 /* ---------- entradas (desligadas: overlay já aparece completa) ---------- */
@@ -196,29 +196,24 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 #coroa img{width:100%;display:block}
 
 /* ---------- Oficina: câmera + cenas ---------- */
-/* correntes dentro de placas não esticam */
-.plate>img.chain{width:auto;height:auto}
-body:not([data-cena=starting]) #pacoca{display:none}
 #drift{animation:drift 38s ease-in-out infinite alternate;transform-origin:62% 70%}
 #cam{will-change:transform}
-#vForja{overflow:visible}
-#ui{transition:opacity .9s ease}
-#stage.pan #ui,#stage.pan #timer,#stage.pan #comecamos{opacity:0}
-#timer{transition:left 1.5s var(--ease),top 1.5s var(--ease),scale 1.5s var(--ease),opacity .9s ease}
-#comecamos{transition:left 1.5s var(--ease),top 1.5s var(--ease),font-size 1.2s var(--ease),letter-spacing 1.2s var(--ease),opacity .9s ease}
-body:not([data-cena=encerrando]) #redes{display:none}
-body[data-cena=encerrando] #chatList{display:none}
-body[data-cena=encerrando] #chat{left:1440px}
-body:not([data-cena=starting]) #tm-arvore{display:none}
-body:not([data-cena=starting]):not([data-cena=encerrando]) #chat,
+.plate>img.chain{width:auto;height:auto}
+#timer{transition:left 1.5s var(--ease),top 1.5s var(--ease),scale 1.5s var(--ease),opacity .6s ease}
+#comecamos{transition:left 1.5s var(--ease),top 1.5s var(--ease),font-size 1.2s var(--ease),letter-spacing 1.2s var(--ease),opacity .6s ease}
+#titulo,#divisor,.pq{transition:opacity .6s ease}
 body:not([data-cena=starting]):not([data-cena=encerrando]) #titulo,
 body:not([data-cena=starting]):not([data-cena=encerrando]) #divisor,
 body:not([data-cena=starting]):not([data-cena=encerrando]) #comecamos,
 body:not([data-cena=starting]):not([data-cena=encerrando]) #timer,
-body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
+body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!important;pointer-events:none}
 #digits,#digitsGlow{white-space:nowrap}
 #digits.txt,#digitsGlow.txt{font-size:84px;letter-spacing:.06em;line-height:1.3;padding-top:.12em}
 #tituloSpan.sw{animation:swap .9s var(--ease)}
+#chatR{width:440px;height:716px}
+#chatR .cp{left:9.3%;right:8.6%;top:6.4%;bottom:7.2%;border-radius:6px;background:linear-gradient(180deg,rgba(14,9,7,.86),rgba(8,5,4,.92));box-shadow:inset 0 0 40px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,140,60,.08)}
+#chatR .cm{left:50%;top:50%;width:250px;transform:translate(-50%,-50%);opacity:.075;filter:sepia(1) saturate(2) brightness(1.1)}
+#chatR .ch{left:10px;top:-34px;width:420px;height:66px;z-index:3}
 #redes{position:absolute;left:6%;right:6%;top:5%;bottom:4%;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .rd{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 14px 0 22px;border-radius:3px;
   background:linear-gradient(90deg,rgba(74,34,22,.62),rgba(30,16,12,.35) 70%,transparent);box-shadow:inset 0 -1px 0 rgba(255,140,60,.10);
@@ -237,13 +232,49 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
   <div id="drift" class="abs" style="inset:0"><div id="zoom" class="abs" style="inset:0;transform-origin:50% 50%">
    <div id="cam" class="abs" style="left:0;top:0;width:8340px;height:1080px">
     <img id="pan" class="abs" src="assets/panorama.webp" alt="" style="left:0;top:0;width:8340px;height:1080px">
+
+    <!-- PORTA (Encerrando) -->
+    <div id="vPorta" class="abs" style="left:0;top:0;width:1920px;height:1080px">
+      <div class="fogB abs"></div>
+      <div id="chatR" class="plate" style="left:1440px;top:118px">
+        <img class="chain" src="assets/corrente-a.webp" style="left:56px;top:-198px;--sw:6.2s;--sd:-1s">
+        <img class="chain" src="assets/corrente-a.webp" style="left:352px;top:-198px;--sw:6.2s;--sd:-3.1s">
+        <div class="cp abs"><img class="cm abs" src="assets/monograma.webp" alt=""><div id="redes"></div></div>
+        <img src="assets/moldura.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+        <div class="shine" style="--m:url(assets/moldura.webp);--sd:5s"></div>
+        <div class="plate ch" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))">
+          <img src="assets/placa-titulo.webp" alt="">
+          <div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:7s"></div>
+          <div class="head-txt">REDES</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORJA (Starting) -->
     <div id="vForja" class="abs" style="left:6420px;top:0;width:1920px;height:1080px">
+      <div id="tm-arvore" class="tema tm-n"><img id="arv" src="assets/natal-arvore.webp" alt=""><div id="arvLuz"></div></div>
       <div id="lava" class="abs"></div>
       <div id="luz" class="abs"></div>
       <div id="forjaWrap" class="abs" style="inset:0"><img id="forja" class="abs" src="assets/forja.webp" alt=""><div id="fogo" class="abs"></div></div>
       <canvas id="fire" width="360" height="300" style="position:absolute;left:1450px;top:495px;width:360px;height:300px;pointer-events:none"></canvas>
       <img class="chain" src="assets/corrente-b.webp" style="left:1566px;top:-150px;--sw:7s">
       <img class="chain" src="assets/corrente-c.webp" style="left:1738px;top:-70px;--sw:5.4s;--sd:-2s">
+
+      <div id="chat" class="plate">
+        <img class="chain" src="assets/corrente-a.webp" style="left:56px;top:-198px;--sw:6.2s;--sd:-1s">
+        <img class="chain" src="assets/corrente-a.webp" style="left:352px;top:-198px;--sw:6.2s;--sd:-3.1s">
+        <div id="chatPanel" class="abs"><img id="chatMono" class="abs" src="assets/monograma.webp" alt=""><div id="chatList"></div></div>
+        <img src="assets/moldura.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+        <div class="shine" style="--m:url(assets/moldura.webp);--sd:5s"></div>
+        <div id="chatHead" class="plate" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))">
+          <img src="assets/placa-titulo.webp" alt="">
+          <div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:7s"></div>
+          <div class="head-txt">CHAT</div>
+        </div>
+      </div>
+
+      <div class="fogB abs"></div>
+      <div id="pacoca"><div class="sh"></div><canvas id="pc" width="1000" height="766"></canvas></div>
       <div id="strikeFlash" class="abs"></div>
       <div id="bigornaWrap" class="abs" style="inset:0;pointer-events:none"><div id="bigorna" class="abs"><img src="assets/bigorna.webp" alt=""></div></div>
       <div id="tm-natal-w" class="tema tm-n">
@@ -256,32 +287,16 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
    </div>
   </div></div>
 
+  <!-- fixo na tela: não some na transição -->
   <div id="ui" class="abs" style="inset:0">
-    <div id="tm-arvore" class="tema"><img id="arv" src="assets/natal-arvore.webp" alt=""><div id="arvLuz"></div></div>
-
-    <div id="chat" class="plate">
-      <img class="chain" src="assets/corrente-a.webp" style="left:56px;top:-198px;--sw:6.2s;--sd:-1s">
-      <img class="chain" src="assets/corrente-a.webp" style="left:352px;top:-198px;--sw:6.2s;--sd:-3.1s">
-      <div id="chatPanel" class="abs"><img id="chatMono" class="abs" src="assets/monograma.webp" alt=""><div id="chatList"></div><div id="redes"></div></div>
-      <img src="assets/moldura.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">
-      <div class="shine" style="--m:url(assets/moldura.webp);--sd:5s"></div>
-      <div id="chatHead" class="plate" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))">
-        <img src="assets/placa-titulo.webp" alt="">
-        <div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:7s"></div>
-        <div class="head-txt">CHAT</div>
-      </div>
-    </div>
-
     <div id="logoGlow" class="abs"></div>
     <div id="logo" class="abs"><canvas id="lg" width="1760" height="454"></canvas><div id="logoShine" class="abs"></div></div>
-
     <div id="titulo" class="plate">
       <img src="assets/placa-titulo.webp" alt="">
       <div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:4s"></div>
       <div id="tituloTxt"><span id="tituloSpan">A LIVE ESTÁ INICIANDO</span></div>
     </div>
     <div id="divisor" class="abs"><img src="assets/divisor.webp" alt=""></div>
-
     <div id="pqSeg" class="plate pq">
       <img src="assets/plaquinha.webp" alt="">
       <div class="shine" style="--m:url(assets/plaquinha.webp);--sd:3.2s"></div>
@@ -294,9 +309,6 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
       <div class="ico"><img src="assets/estrela-brasa.webp" alt=""></div>
       <div class="tx"><div class="lb">ÚLTIMO SUB</div><div class="nm" id="nmSub">—</div></div>
     </div>
-
-    <div id="fogB" class="abs"></div>
-    <div id="pacoca"><div class="sh"></div><canvas id="pc" width="1000" height="766"></canvas></div>
     <div id="tm-natal" class="tema tm-n">
       <div id="gui"><img src="assets/natal-guirlanda.webp" alt=""></div>
       <canvas id="snow" width="1920" height="1080"></canvas>
@@ -352,7 +364,8 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
     totalMs=Math.max(1,endTs-Date.now());
   }
   const NEAR=300000; let nearOn=false,desfOn=false;
-  function tickLoop(){
+  function tickLoop(tok){
+    if(tok!==loopTok)return;
     const left=endTs-Date.now();render(fmt(left));
     const near=left<=NEAR;
     const dOn=cfg.desf>0&&left<=cfg.desf*1000&&left>0;
@@ -363,12 +376,12 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
     $('#tfill').style.width=Math.max(0,Math.min(100,left/Math.min(desfOn?cfg.desf*1000:NEAR,totalMs)*100))+'%';
     stage.classList.toggle('urgent',left>0&&left<=10000);
     if(left<=0&&!zeroDone){zeroDone=true;$('#tituloSpan').textContent=cfg.fim;stage.classList.add('final');if(desfOn){$('#lbl').textContent=cfg.fim;setTimeout(()=>stage.classList.add('sumir'),2800);}else strike();}
-    setTimeout(tickLoop,200);
+    setTimeout(()=>tickLoop(tok),200);
   }
   function setNames(seg,sub){
     [['#nmSeg',seg],['#nmSub',sub]].forEach(([s,v])=>{const e=$(s);if(v&&e.textContent!==v){e.textContent=v;e.classList.remove('swap');void e.offsetWidth;e.classList.add('swap');}});
   }
-  function start(){ if(started)return;started=true;if(cfg.cena==='encerrando'){modoTexto();return;}if(cfg.cena!=='starting')return;setEnd();render(fmt(endTs-Date.now()));tickLoop(); }
+  function start(){ if(started)return;started=true;entrarCena(cfg.cena,true,true); }
 
 
   /* ---------- ponte p/ widget do StreamElements (iframe): postMessage ---------- */
@@ -463,7 +476,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
       });};
       ws.onclose=()=>setTimeout(conn,4000);
     }
-    if(!q.has('semchat')&&cfg.cena==='starting')conn();
+    if(!q.has('semchat'))conn();
   })();
   /* ---------- Paçoca (respira por tiras + pisca) ---------- */
   (function(){
@@ -553,15 +566,14 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
     const q=new URLSearchParams(location.search);let tema=(q.get('tema')||'auto').toLowerCase();
     if(tema==='auto'){const d=new Date(),m=d.getMonth()+1,dd=d.getDate();tema=(m===12&&dd<=25)?'natal':'nenhum';}
     const els=document.querySelectorAll('.tm-n');
-    if(tema!=='natal'){els.forEach(e=>e.remove());document.getElementById('tm-arvore').remove();return;}
+    if(tema!=='natal'){els.forEach(e=>e.remove());return;}
     window.__natal=true;
     // luzinhas piscando na árvore (posições em % da imagem)
     (function(){const lz=document.getElementById('arvLuz'),cols=['255,214,120','255,90,60','255,176,64','255,240,190'];let sd=11;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
       for(let n=0;n<60;n++){const f=.16+rr()*.8,hw=.06+f*.46,px=(.5+(rr()*2-1)*hw)*926,py=(f*.95+.04)*1250,c=cols[n%4];
         const i=document.createElement('i');i.style.left=px+'px';i.style.top=py+'px';i.style.background='radial-gradient(circle,rgba('+c+',.9),rgba('+c+',.3) 45%,rgba('+c+',0) 72%)';
         i.style.animationDelay=(-(n*.43)%2.1).toFixed(2)+'s';i.style.animationDuration=(1.6+(n%5)*.3)+'s';lz.appendChild(i);}})();
-    setTimeout(()=>document.getElementById('tm-arvore').classList.add('on'),3000);
-
+    
     // luzinhas piscando na guirlanda (posições em % da imagem)
     const L=[[16.5,21.2],[89.9,29.9],[30.3,33.1],[10.8,37.9],[73,36.9],[25.2,49.2],[34.3,61.7],[67,55],[58.7,31.2],[41.1,31.1],[84.5,22.6],[19.8,32]];
     const gui=document.getElementById('gui'),W=880,H=880*193/1100;
@@ -617,20 +629,37 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
   requestAnimationFrame(loop);
   // aviso de teste no console
 
-  /* ---------- Encerrando: frases rotativas + próxima live + redes ---------- */
+  /* ---------- Cenas: a página fica sempre ligada; trocar de cena só move a câmera e troca os textos ---------- */
+  let loopTok=0,fiTimer=0;
   function ajusta(el,box,max,w){box.style.fontSize=max+'px';let s=max;while(el.scrollWidth>w&&s>14){s-=1;box.style.fontSize=s+'px';}}
-  function modoTexto(){
+  function limpaModos(){stage.classList.remove('near','desf','final','sumir','urgent');document.documentElement.style.background='';document.body.style.background='';}
+  function stopTexto(){clearInterval(fiTimer);}
+  function iniciaStarting(){
+    loopTok++;zeroDone=false;nearOn=false;desfOn=false;firstTick=true;limpaModos();
+    [$('#digits'),$('#digitsGlow')].forEach(e=>{e.classList.remove('txt');e.style.fontSize='';});
+    $('#tituloTxt').style.fontSize='';$('#lbl').textContent='FALTAM';
+    setEnd();prev='';elD.innerHTML='';elG.innerHTML='';render(fmt(endTs-Date.now()));tickLoop(loopTok);
+  }
+  function iniciaTexto(){
+    loopTok++;limpaModos();
     const sp=$('#tituloSpan'),tt=$('#tituloTxt'),g=$('#digitsGlow'),d=$('#digits');let fi=0;
-    $('.head-txt').textContent='REDES';
     g.classList.add('txt');d.classList.add('txt');
     function titulo(){sp.textContent=cfg.frases[fi%cfg.frases.length];ajusta(sp,tt,34,600);sp.classList.remove('sw');void sp.offsetWidth;sp.classList.add('sw');}
     function proximo(){$('#lbl').textContent=cfg.lbl;g.textContent=d.textContent=cfg.prox;g.style.fontSize='84px';ajusta(g,g,84,470);d.style.fontSize=g.style.fontSize;}
     function all(){titulo();proximo();}
     all();(document.fonts&&document.fonts.ready||Promise.resolve()).then(all);
-    setInterval(()=>{fi++;titulo();},6500);
+    fiTimer=setInterval(()=>{fi++;titulo();},6500);
     const R=[['TWITCH','@tiljhin'],['YOUTUBE','@tiljhin'],['KICK','@tiljhin'],['TIKTOK','@tiljhin'],['INSTAGRAM','@tiljhin'],['X / TWITTER','@TTVTilJhin']];
-    $('#redes').innerHTML=R.map((r,i)=>'<div class="rd" style="--i:'+i+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('');
+    if(!$('#redes').children.length)$('#redes').innerHTML=R.map((r,i)=>'<div class="rd" style="--i:'+i+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('');
   }
+  const CENAS=['starting','encerrando','brb','conversa','jogo'];
+  function entrarCena(c,semCam,forca){
+    if(CENAS.indexOf(c)<0||(c===cfg.cena&&!forca))return;
+    cfg.cena=c;document.body.dataset.cena=c;stopTexto();
+    if(c==='starting')iniciaStarting();else if(c==='encerrando')iniciaTexto();else{loopTok++;limpaModos();}
+    if(!semCam&&window.__camera)window.__camera.ir(window.__camera.MAP[c]);
+  }
+  addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)entrarCena(String(d.cena).toLowerCase());});
 
   /* ---------- Câmera: a oficina é uma só; cada cena olha para um canto ---------- */
   (function(){
@@ -641,21 +670,46 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{display:none}
     let from=q.get('de')||last||dest;if(X[from]===undefined)from=dest;
     const cam=$('#cam'),zoom=$('#zoom');
     const set=(x,s)=>{cam.style.transform='translate3d('+(-x)+'px,0,0)';zoom.style.transform='scale('+s+')';};
-    set(X[from],1);
-    try{localStorage.setItem('oficina_vista',dest);}catch(e){}
-    window.__camera={X,ir:(v)=>{pan(X[v]);}};
-    let ax=X[from];
-    function pan(b,done){
-      const a=ax,dist=Math.abs(b-a),dur=Math.min(3300,1500+dist*.28);const t0=performance.now();
-      stage.classList.add('pan');
-      (function f(n){const p=Math.min(1,(n-t0)/dur),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
-        ax=a+(b-a)*e;set(ax,1+.045*Math.sin(Math.PI*p));
-        if(p<1)requestAnimationFrame(f);else{ax=b;stage.classList.remove('pan');if(done)done();}})(t0);
+    let ax=X[from],tok=0;set(ax,1);
+    function pan(b){
+      const my=++tok,a=ax,dist=Math.abs(b-a),dur=Math.min(3300,1500+dist*.28),t0=performance.now();
+      try{localStorage.setItem('oficina_vista',Object.keys(X).find(k=>X[k]===b)||'');}catch(e){}
+      if(!dist)return;
+      (function f(n){if(my!==tok)return;const p=Math.min(1,(n-t0)/dur),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+        ax=a+(b-a)*e;set(ax,1+.045*Math.sin(Math.PI*p));if(p<1)requestAnimationFrame(f);else ax=b;})(t0);
     }
-    if(from!==dest){stage.classList.add('pan');addEventListener('oficina-ready',()=>setTimeout(()=>pan(X[dest]),500),{once:true});}
+    window.__camera={X,MAP,ir:v=>{if(X[v]!==undefined)pan(X[v]);}};
+    try{localStorage.setItem('oficina_vista',dest);}catch(e){}
+    if(from!==dest)addEventListener('oficina-ready',()=>setTimeout(()=>pan(X[dest]),500),{once:true});
   })();
 
-  window.__starting={strike,setNames,cfg};
+  /* ---------- OBS: segue a cena do programa pelo obs-websocket (?obs=4455&senha=...) ---------- */
+  (function(){
+    const o=q.get('obs');if(!o)return;
+    const url=/^\d+$/.test(o)?'ws://127.0.0.1:'+o:o,senha=q.get('senha')||'';
+    const mapa=(q.get('mapa')||'').split(',').filter(Boolean).map(x=>{const i=x.lastIndexOf(':');return [x.slice(0,i).trim().toLowerCase(),x.slice(i+1).trim().toLowerCase()];});
+    const KW=[['encerr','encerrando'],['start','starting'],['brb','brb'],['volto','brb'],['conversa','conversa'],['jogo','jogo'],['game','jogo']];
+    function qual(nome){const n=(nome||'').toLowerCase();for(const [k,v] of mapa)if(n===k)return v;for(const [k,v] of KW)if(n.includes(k))return v;return null;}
+    const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+    const sha=async s=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+    function conn(){
+      let ws;try{ws=new WebSocket(url);}catch(e){return setTimeout(conn,3000);}
+      const aplica=n=>{const c=qual(n);if(c)entrarCena(c);};
+      ws.onmessage=async ev=>{
+        const m=JSON.parse(ev.data);
+        if(m.op===0){const id={rpcVersion:1};const a=m.d.authentication;
+          if(a&&senha){const sec=await sha(senha+a.salt);id.authentication=await sha(sec+a.challenge);}
+          ws.send(JSON.stringify({op:1,d:id}));}
+        else if(m.op===2)ws.send(JSON.stringify({op:6,d:{requestType:'GetCurrentProgramScene',requestId:'cena'}}));
+        else if(m.op===7&&m.d.requestId==='cena'&&m.d.responseData)aplica(m.d.responseData.currentProgramSceneName||m.d.responseData.sceneName);
+        else if(m.op===5&&m.d.eventType==='CurrentProgramSceneChanged')aplica(m.d.eventData.sceneName);
+      };
+      ws.onclose=()=>setTimeout(conn,3000);ws.onerror=()=>{try{ws.close();}catch(e){}};
+    }
+    conn();
+  })();
+
+  window.__starting={strike,setNames,cfg,entrarCena};
 })();
 </script>
 </body>

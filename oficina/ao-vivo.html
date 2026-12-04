@@ -52,7 +52,7 @@ select{background:#241611;color:var(--creme);border:1px solid #4a2c20;border-rad
       <label><input type="checkbox" id="natal" checked> Natal</label>
       <button id="rec">↻ Reiniciar cena</button>
     </div>
-    <div id="nota">A troca de botão imita a transição do OBS (fade curto) e a câmera anda sozinha da vista anterior até a nova. Para ver a viagem mais longa, vá da 1 para a 2.</div>
+    <div id="nota">A página fica sempre ligada, como no OBS: o botão só avisa a cena nova e a câmera anda pela oficina com tudo no lugar. Para ver a viagem mais longa, vá da 1 para a 2.</div>
   </div>
   <aside id="chatc"><h4>CHAT DA LIVE</h4><div id="msgs"></div></aside>
 </main>
@@ -62,20 +62,21 @@ const NOME={starting:'Starting',encerrando:'Encerrando',brb:'BRB',conversa:'Só 
 const player=document.getElementById('player');let cur=null,curC='';
 function scale(){const s=player.clientWidth/1920;player.querySelectorAll('iframe').forEach(f=>f.style.transform='scale('+s+')');}
 addEventListener('resize',scale);
-function url(c,de){
+function url(c){
   const p=new URLSearchParams({cena:c,seg:'gustavo12_29',sub:'chzem',semchat:'',demo:'',prox:'AMANHÃ · 14:00'});
   p.set('min',document.getElementById('min').value);p.set('tema',document.getElementById('natal').checked?'natal':'nenhum');
-  if(de)p.set('de',de);return 'index.html?'+p.toString().replace(/=&/g,'&').replace(/=$/,'');
+  return 'index.html?'+p.toString().replace(/=&/g,'&').replace(/=$/,'');
+}
+/* uma página só, sempre ligada: trocar de cena = mandar mensagem (igual ao OBS) */
+let fr=null,pronto=false;
+function carrega(c){
+  if(fr)fr.remove();pronto=false;
+  fr=document.createElement('iframe');fr.src=url(c);player.appendChild(fr);scale();
+  fr.addEventListener('load',()=>{pronto=true;fr.classList.add('on');});
 }
 function ir(c,forcar){
   if(c===curC&&!forcar)return;
-  const de=curC?V[curC]:V[c];
-  const f=document.createElement('iframe');f.src=url(c,de);
-  player.appendChild(f);scale();
-  f.addEventListener('load',()=>{
-    requestAnimationFrame(()=>{f.classList.add('on');
-      if(cur){const old=cur;setTimeout(()=>old.remove(),700);} cur=f;});
-  });
+  if(!fr||forcar||!curC)carrega(c);else if(pronto)fr.contentWindow.postMessage({cena:c},'*');
   curC=c;
   document.querySelectorAll('#btns button[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
   document.getElementById('tag').textContent='CENA: '+NOME[c].toUpperCase();

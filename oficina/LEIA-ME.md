@@ -1,26 +1,23 @@
-# Oficina da Forja (todas as telas numa página só)
+# Oficina da Forja · overlay único (todas as cenas)
 
-Uma oficina única (`assets/panorama.webp`, 8340x1080). Cada tela é uma câmera olhando para um canto dela. Ao trocar de cena no OBS, a câmera anda da vista anterior até a nova.
+Uma página só, sempre ligada. Cada cena do OBS é uma "câmera" olhando um canto da mesma oficina.
+Ao trocar de cena (Stream Deck), a câmera anda; árvore, painéis, forja e Paçoca andam junto. Título, logo, timer e placas ficam fixos na tela.
 
-## Cenas (`?cena=`)
-| cena | vista | estado |
-|---|---|---|
-| starting | forja (direita) | pronta |
-| encerrando | porta (esquerda) | pronta |
-| brb | bancada | só o cenário (UI pendente) |
-| conversa, jogo | estante | só o cenário (UI pendente) |
+URL: https://hjeancarlos.github.io/overlays-tiljhin/oficina/index.html
+Simulador: .../oficina/ao-vivo.html
 
-Ordem da esquerda para a direita: porta, estante, bancada, forja.
+## Cenas
+starting (forja) · encerrando (porta, painel REDES) · brb (bancada) · conversa e jogo (estante). BRB, conversa e jogo ainda sem interface própria.
 
-## OBS
-Uma Fonte Navegador por cena, todas apontando para este `index.html`, 1920x1080, 30 FPS, com "Atualizar navegador quando a cena ficar ativa" marcado. Exemplo: `index.html?cena=encerrando&prox=AMANHÃ · 14:00`.
-A câmera lembra a última vista (localStorage). Se não lembrar, force com `&de=forja` (ou porta, estante, bancada). `&vista=` força o destino.
+## Configurar no OBS (uma vez)
+1. OBS > Ferramentas > Configurações do servidor WebSocket: ativar, porta 4455, ativar autenticação e definir senha.
+2. Criar UMA fonte Navegador na cena Starting com a URL:
+   `https://hjeancarlos.github.io/overlays-tiljhin/oficina/index.html?tema=natal&obs=4455&senha=SUA_SENHA`
+   Largura 1920, altura 1080, FPS 30. Desmarcar "Desligar fonte quando não estiver visível" e "Atualizar navegador quando a cena ficar ativa".
+3. Nas outras cenas: Adicionar fonte > Adicionar existente > essa mesma fonte. (Nunca criar outra: é isso que mantém a página ligada.)
+4. Nomes das cenas: devem conter Starting, Encerrando, BRB, Conversa ou Jogo. Outros nomes: `&mapa=Nome da cena:starting,Outra:jogo`.
+5. Transição do OBS: Corte (0 ms) ou Desvanecer ~300 ms. Stream Deck: ação "Trocar de cena" normal.
 
-## Parâmetros
-- Starting: os mesmos de antes (`min`, `hora`, `titulo`, `seg`, `sub`, `fim`, `canal`, `demo`, `semchat`, `desf`, `tema`).
-- Encerrando: `titulo=Frase 1|Frase 2` (alternam a cada 6,5 s), `prox=`, `proxlbl=`, `seg`, `sub`, `tema`.
-
-## Observações
-- Painel REDES da Encerrando fica à direita (a porta ocupa a esquerda).
-- A forja (fogo, brasas, bigorna) e os enfeites de Natal da forja ficam dentro do mundo e andam junto com a câmera.
-- O fundo respira devagar (zoom suave), como a Starting antiga, mas agora a forja respira junto.
+A senha fica só na URL local do OBS; não compartilhe o link com ela.
+Parâmetros: cena, tema=natal|nenhum, min, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa.
+Testado só com OBS simulado; falta confirmar no OBS real.
