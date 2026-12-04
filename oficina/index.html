@@ -222,6 +222,15 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
 .rd b{font-family:var(--sans);font-weight:800;font-size:13px;letter-spacing:.24em;color:var(--ambar);text-shadow:0 2px 2px rgba(0,0,0,.9)}
 .rd span{font-weight:700;font-size:28px;letter-spacing:.03em;color:var(--creme);text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 10px rgba(255,140,40,.25);white-space:nowrap}
 #pacoca{display:none!important}
+#paco{display:none!important}
+#pcv{position:absolute;left:-6px;top:704px;width:986px;height:383px;pointer-events:none;z-index:6;visibility:hidden;transform-origin:221px 366px}
+#pcv video{width:100%;height:100%;display:block}
+#pcv.ent{animation:pcIn .9s var(--ease) both}
+#pcv.idle{animation:pcBreath 4.2s ease-in-out infinite}
+#pcv.sai{animation:pcOut .75s cubic-bezier(.4,0,.7,.4) both}
+@keyframes pcIn{from{opacity:0;transform:translateX(90px)}to{opacity:1;transform:none}}
+@keyframes pcBreath{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.02)}}
+@keyframes pcOut{0%{transform:none;opacity:1}30%{transform:translateY(8px) scale(1.03,.94)}100%{transform:translateY(-170px) scale(.85);opacity:0}}
 #paco{position:absolute;left:0;top:0;width:965px;height:601px;transform-origin:533px 598px;pointer-events:none;will-change:transform;z-index:6;transform:translate(2000px,470px) scale(.62)}
 #paco img{position:absolute;left:0;top:0;width:965px;height:601px;opacity:0;transition:opacity .22s ease}
 #paco.walk img{transition:none}
@@ -315,7 +324,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
       <div class="ico"><img src="assets/estrela-brasa.webp" alt=""></div>
       <div class="tx"><div class="lb">ÚLTIMO SUB</div><div class="nm" id="nmSub">—</div></div>
     </div>
-    <div id="paco"><div id="pcSh"></div><img data-p="sit" src="assets/pc-sit.webp" alt=""><img data-p="stretch" src="assets/pc-stretch.webp" alt=""><img data-p="stand" src="assets/pc-stand.webp" alt=""><img data-p="w1" src="assets/pc-w1.webp" alt=""><img data-p="w2" src="assets/pc-w2.webp" alt=""><img data-p="w3" src="assets/pc-w3.webp" alt=""><img data-p="w4" src="assets/pc-w4.webp" alt=""><img data-p="w5" src="assets/pc-w5.webp" alt=""><img data-p="w6" src="assets/pc-w6.webp" alt=""><img data-p="front" src="assets/pc-front.webp" alt=""><img data-p="yawn" src="assets/pc-yawn.webp" alt=""><img data-p="sleep" src="assets/pc-sleep.webp" alt=""></div>
+    <div id="pcv"><video id="pcvid" src="assets/pc-entrada.webm" muted playsinline preload="auto"></video></div>
     <div id="tm-natal" class="tema tm-n">
       <div id="gui"><img src="assets/natal-guirlanda.webp" alt=""></div>
       <canvas id="snow" width="1920" height="1080"></canvas>
@@ -670,41 +679,21 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
 
   /* ---------- Paçoca: um só, passa por todas as cenas ---------- */
   const Paco=(function(){
-    const P=$('#paco');if(!P||q.get('paco')==='0'){if(P)P.remove();return {seated:()=>false,levanta:async()=>{},chega:async()=>{},idleDe:()=>{}};}
-    const imgs={};P.querySelectorAll('img').forEach(i=>imgs[i.dataset.p]=i);
-    const SEAT={starting:{x:215,idle:'front'},encerrando:{x:215,idle:'front'},brb:{x:215,idle:'sleep'},conversa:{x:215,idle:'front'},jogo:{x:215,idle:'front'}};
-    const SC=.62,AX=533,AY=598,Y=1070,STR=300,SPD=420,WALK=['w1','w2','w3','w4','w5','w6'];
-    let cur='',X=2400,seated=false,idleTok=0,idle='front',cena='starting';
-    const sl=ms=>new Promise(r=>setTimeout(r,ms));
-    const place=()=>{P.style.transform='translate('+(X-AX)+'px,'+(Y-AY)+'px) scale('+SC+')';};
-    const pose=k=>{if(k===cur)return;if(imgs[cur])imgs[cur].classList.remove('on');imgs[k].classList.add('on');cur=k;};
-    function walkTo(x){return new Promise(res=>{P.classList.add('walk');const dir=x<X?-1:1;let last=performance.now(),trav=0;
-      (function f(n){const dt=Math.min(.05,(n-last)/1000);last=n;const st=SPD*dt;trav+=st;X+=dir*st;
-        if((dir<0&&X<=x)||(dir>0&&X>=x)){X=x;place();P.classList.remove('walk');return res();}
-        pose(WALK[Math.floor(trav/(STR/6))%6]);place();requestAnimationFrame(f);})(last);});}
-    async function idleLoop(tok){
-      while(tok===idleTok){
-        await sl(12000+Math.random()*14000);if(tok!==idleTok)return;
-        if(idle==='sleep')continue;
-        pose('sit');await sl(500);if(tok!==idleTok)return;pose('yawn');await sl(1900);if(tok!==idleTok)return;pose('sit');await sl(700);if(tok!==idleTok)return;pose(idle);
-      }
-    }
+    const W=$('#pcv'),V=$('#pcvid');
+    if(!W||q.get('paco')==='0'){if(W)W.remove();return {seated:()=>false,levanta:async()=>{},chega:async()=>{},idleDe:()=>{}};}
+    const sl=ms=>new Promise(r=>setTimeout(r,ms));let seated=false;
+    V.load();
     const api={
-      seated:()=>seated,
-      idleDe:c=>{cena=c;idle=(SEAT[c]||SEAT.starting).idle;if(seated){const t=++idleTok;pose('sit');sl(500).then(()=>{if(t===idleTok){pose(idle);idleLoop(t);}});}},
-      async levanta(){ // levanta, se espreguiça e sai andando pela esquerda (não espera a saída terminar)
-        seated=false;idleTok++;pose('sit');await sl(450);pose('stretch');await sl(1000);pose('stand');await sl(450);
-        api._saida=walkTo(-450);
-      },
+      seated:()=>seated,idleDe:()=>{},
+      async levanta(){seated=false;W.classList.remove('idle','ent');W.classList.add('sai');await sl(750);W.style.visibility='hidden';W.classList.remove('sai');},
       async chega(c,espera){
-        cena=c;idle=(SEAT[c]||SEAT.starting).idle;
-        await Promise.all([api._saida||0,sl(espera||0)]);api._saida=null;
-        X=2400;place();pose('w1');await walkTo((SEAT[c]||SEAT.starting).x);
-        pose('stand');await sl(500);pose('stretch');await sl(1400);pose('sit');await sl(900);
-        seated=true;const t=++idleTok;pose(idle);idleLoop(t);
+        await sl(espera||0);
+        V.pause();V.currentTime=0;W.classList.remove('sai','idle');W.style.visibility='visible';void W.offsetWidth;W.classList.add('ent');
+        await new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;r();}};V.onended=f;V.play().catch(f);setTimeout(f,6500);});
+        W.classList.remove('ent');W.classList.add('idle');seated=true;
       }
     };
-    place();window.__paco=api;return api;
+    window.__paco=api;return api;
   })();
   let busy=false,want=null;
   async function troca(c){

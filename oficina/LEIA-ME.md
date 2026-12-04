@@ -24,4 +24,4 @@ Testado só com OBS simulado; falta confirmar no OBS real.
 
 ## Paçoca (elemento geral)
 Fica fixo na tela, passa por todas as cenas: entra andando pela direita, se espreguiça e senta; de vez em quando boceja. Na troca de cena ele levanta e sai pela esquerda, a câmera anda e ele entra de novo na cena nova (no BRB ele dorme).
-Peças: assets/pc-*.webp (sit, stretch, stand, w1-w6, front, yawn, sleep), todas alinhadas pela cabeça e pelo chão. `&paco=0` desliga.
+Paçoca agora é um vídeo com transparência (assets/pc-entrada.webm, gerado no Kling): ele entra andando, fareja, senta e fica respirando. Na troca de cena ele sobe e some com um pulinho. `&paco=0` desliga.
