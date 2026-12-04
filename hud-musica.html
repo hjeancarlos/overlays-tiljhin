@@ -61,6 +61,14 @@ html,body{background:transparent;overflow:hidden;width:1920px;height:1080px}
 /* COROA do bigode no topo (por cima da moldura) */
 .coroa{position:absolute;z-index:3;width:var(--crest);left:50%;top:0;transform:translate(-50%,-52%);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
 
+/* temas de fim de ano: coroa trocada + neve/confete/brilhos */
+#pl.fim .coroa{width:250px;transform:translate(-50%,-62%)}
+.fxt-box{position:absolute;left:0;right:0;top:-34px;height:120px;overflow:hidden;pointer-events:none;z-index:4}
+.fxt{position:absolute;top:0;display:block;pointer-events:none;opacity:0;animation:fxtCai var(--d,6s) linear var(--dl,0s) infinite}
+.fxt.natal{width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 4px #fff}
+.fxt.aniversario{width:5px;height:9px;background:var(--cor,#F7C57B)}
+.fxt.reveillon{width:4px;height:4px;border-radius:50%;background:#F7D77B;box-shadow:0 0 6px 2px #F7D77B}
+@keyframes fxtCai{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0px),var(--h,110px)) rotate(240deg)}}
 .hidden{display:none!important}
 @keyframes pulso{0%,100%{opacity:.15}50%{opacity:.6}}
 @keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
@@ -129,7 +137,8 @@ html,body{background:transparent;overflow:hidden;width:1920px;height:1080px}
     </div>
   </div>
 
-  <img class="coroa" src="forja_coroa.webp" alt="">
+  <img class="coroa" id="coroaImg" src="forja_coroa.webp" alt="">
+  <div class="fxt-box" id="fxtBox"></div>
   <img class="emblema" src="rdr2-bigode.webp" alt="">
 </div>
 
@@ -178,8 +187,31 @@ const html = s => (s || '').toString().replace(/[&<>"']/g, c => ({ '&': '&amp;',
 const TESTE = new URLSearchParams(location.search).has('teste');  // ?teste mostra uma música de mentira
 
 /* ---------- TEMA ---------- */
+// Mesma regra do HUD: o HUD publica o tema do dia (auto já resolvido) e a plaquinha segue.
+const COROAS_FIM = { natal:'https://cdn.streamelements.com/uploads/01m7pezx5qjrecmqpcqq804nfw.webp', aniversario:'https://cdn.streamelements.com/uploads/01m7pezx673cvf7zjebr27meak.webp', reveillon:'https://cdn.streamelements.com/uploads/01m7pezx6r74hxgfh3gtyhfrpf.webp' };
+const CORES_CONFETE = ['#F7C57B','#E3502A','#FBD491','#fff'];
+let FIM_ATUAL = null;
+function aplicarFim(t) {
+  const fim = COROAS_FIM[t] ? t : '';
+  if (fim === FIM_ATUAL) return;
+  FIM_ATUAL = fim;
+  $('pl').classList.toggle('fim', !!fim);
+  $('coroaImg').src = fim ? COROAS_FIM[fim] : 'forja_coroa.webp';
+  const box = $('fxtBox'); box.innerHTML = '';
+  if (!fim) return;
+  for (let i = 0; i < 14; i++) {
+    const e = document.createElement('i'); e.className = 'fxt ' + fim;
+    e.style.left = (Math.random() * 100) + '%';
+    e.style.setProperty('--d', (4 + Math.random() * 4) + 's');
+    e.style.setProperty('--dl', (-Math.random() * 8) + 's');
+    e.style.setProperty('--dx', (Math.random() * 40 - 20) + 'px');
+    e.style.setProperty('--cor', CORES_CONFETE[i % 4]);
+    box.appendChild(e);
+  }
+}
 function aplicarTema(t) {
-  $('pl').classList.toggle('rdr2', t === 'rdr2');
+  aplicarFim(t);
+  $('pl').classList.toggle('rdr2', t === 'rdr2');   // (coroa do bigode some no rdr2/gta; nos temas de fim de ano ela é trocada)
   $('pl').classList.toggle('gta', t === 'gta');
   $('pl').style.visibility = 'visible';
 }
