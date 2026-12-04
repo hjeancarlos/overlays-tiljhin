@@ -297,7 +297,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     const near=left<=NEAR;
     const dOn=cfg.desf>0&&left<=cfg.desf*1000&&left>0;
     if(dOn&&!desfOn){desfOn=true;stage.classList.add('desf');document.documentElement.style.background='transparent';document.body.style.background='transparent';$('#lbl').textContent='A LIVE JÁ VAI COMEÇAR';}
-    if(near&&!nearOn){nearOn=true;stage.classList.add('near');if(!desfOn)$('#lbl').textContent='COMEÇAMOS EM';$('#tituloSpan').textContent=cfg.titulo;if(!firstTick)strike();}
+    if(near&&!nearOn){nearOn=true;stage.classList.add('near');$('#tituloSpan').textContent=cfg.titulo;if(!firstTick)strike();}
     if(!near&&!nearOn){$('#tituloSpan').textContent=cfg.hora?('A LIVE COMEÇA ÀS '+cfg.hora):cfg.titulo;}
     firstTick=false;
     $('#tfill').style.width=Math.max(0,Math.min(100,left/Math.min(desfOn?cfg.desf*1000:NEAR,totalMs)*100))+'%';
