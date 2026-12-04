@@ -21,3 +21,7 @@ starting (forja) · encerrando (porta, painel REDES) · brb (bancada) · convers
 A senha fica só na URL local do OBS; não compartilhe o link com ela.
 Parâmetros: cena, tema=natal|nenhum, min, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa.
 Testado só com OBS simulado; falta confirmar no OBS real.
+
+## Paçoca (elemento geral)
+Fica fixo na tela, passa por todas as cenas: entra andando pela direita, se espreguiça e senta; de vez em quando boceja. Na troca de cena ele levanta e sai pela esquerda, a câmera anda e ele entra de novo na cena nova (no BRB ele dorme).
+Peças: assets/pc-*.webp (sit, stretch, stand, w1-w6, front, yawn, sleep), todas alinhadas pela cabeça e pelo chão. `&paco=0` desliga.

@@ -221,6 +221,12 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
 .rd:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:2px;background:linear-gradient(180deg,#ffd27a,#ff7a1a 60%,#8a2a08);box-shadow:0 0 8px rgba(255,120,30,.55)}
 .rd b{font-family:var(--sans);font-weight:800;font-size:13px;letter-spacing:.24em;color:var(--ambar);text-shadow:0 2px 2px rgba(0,0,0,.9)}
 .rd span{font-weight:700;font-size:28px;letter-spacing:.03em;color:var(--creme);text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 10px rgba(255,140,40,.25);white-space:nowrap}
+#pacoca{display:none!important}
+#paco{position:absolute;left:0;top:0;width:965px;height:601px;transform-origin:533px 598px;pointer-events:none;will-change:transform;z-index:6;transform:translate(2000px,470px) scale(.62)}
+#paco img{position:absolute;left:0;top:0;width:965px;height:601px;opacity:0;transition:opacity .22s ease}
+#paco.walk img{transition:none}
+#paco img.on{opacity:1}
+#pcSh{position:absolute;left:353px;top:582px;width:360px;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);opacity:.9}
 @keyframes rdGlow{0%,20%,100%{filter:none}8%{filter:brightness(1.8) saturate(1.25)}}
 
 </style>
@@ -309,6 +315,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
       <div class="ico"><img src="assets/estrela-brasa.webp" alt=""></div>
       <div class="tx"><div class="lb">ÚLTIMO SUB</div><div class="nm" id="nmSub">—</div></div>
     </div>
+    <div id="paco"><div id="pcSh"></div><img data-p="sit" src="assets/pc-sit.webp" alt=""><img data-p="stretch" src="assets/pc-stretch.webp" alt=""><img data-p="stand" src="assets/pc-stand.webp" alt=""><img data-p="w1" src="assets/pc-w1.webp" alt=""><img data-p="w2" src="assets/pc-w2.webp" alt=""><img data-p="w3" src="assets/pc-w3.webp" alt=""><img data-p="w4" src="assets/pc-w4.webp" alt=""><img data-p="w5" src="assets/pc-w5.webp" alt=""><img data-p="w6" src="assets/pc-w6.webp" alt=""><img data-p="front" src="assets/pc-front.webp" alt=""><img data-p="yawn" src="assets/pc-yawn.webp" alt=""><img data-p="sleep" src="assets/pc-sleep.webp" alt=""></div>
     <div id="tm-natal" class="tema tm-n">
       <div id="gui"><img src="assets/natal-guirlanda.webp" alt=""></div>
       <canvas id="snow" width="1920" height="1080"></canvas>
@@ -381,7 +388,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
   function setNames(seg,sub){
     [['#nmSeg',seg],['#nmSub',sub]].forEach(([s,v])=>{const e=$(s);if(v&&e.textContent!==v){e.textContent=v;e.classList.remove('swap');void e.offsetWidth;e.classList.add('swap');}});
   }
-  function start(){ if(started)return;started=true;entrarCena(cfg.cena,true,true); }
+  function start(){ if(started)return;started=true;entrarCena(cfg.cena,true,true);if(window.__paco)window.__paco.chega(cfg.cena,1200); }
 
 
   /* ---------- ponte p/ widget do StreamElements (iframe): postMessage ---------- */
@@ -657,9 +664,59 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     if(CENAS.indexOf(c)<0||(c===cfg.cena&&!forca))return;
     cfg.cena=c;document.body.dataset.cena=c;stopTexto();
     if(c==='starting')iniciaStarting();else if(c==='encerrando')iniciaTexto();else{loopTok++;limpaModos();}
-    if(!semCam&&window.__camera)window.__camera.ir(window.__camera.MAP[c]);
+    let dur=0;if(!semCam&&window.__camera)dur=window.__camera.ir(window.__camera.MAP[c])||0;return dur;
   }
-  addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)entrarCena(String(d.cena).toLowerCase());});
+  addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)troca(String(d.cena).toLowerCase());});
+
+  /* ---------- Paçoca: um só, passa por todas as cenas ---------- */
+  const Paco=(function(){
+    const P=$('#paco');if(!P||q.get('paco')==='0'){if(P)P.remove();return {seated:()=>false,levanta:async()=>{},chega:async()=>{},idleDe:()=>{}};}
+    const imgs={};P.querySelectorAll('img').forEach(i=>imgs[i.dataset.p]=i);
+    const SEAT={starting:{x:215,idle:'front'},encerrando:{x:215,idle:'front'},brb:{x:215,idle:'sleep'},conversa:{x:215,idle:'front'},jogo:{x:215,idle:'front'}};
+    const SC=.62,AX=533,AY=598,Y=1070,STR=300,SPD=420,WALK=['w1','w2','w3','w4','w5','w6'];
+    let cur='',X=2400,seated=false,idleTok=0,idle='front',cena='starting';
+    const sl=ms=>new Promise(r=>setTimeout(r,ms));
+    const place=()=>{P.style.transform='translate('+(X-AX)+'px,'+(Y-AY)+'px) scale('+SC+')';};
+    const pose=k=>{if(k===cur)return;if(imgs[cur])imgs[cur].classList.remove('on');imgs[k].classList.add('on');cur=k;};
+    function walkTo(x){return new Promise(res=>{P.classList.add('walk');const dir=x<X?-1:1;let last=performance.now(),trav=0;
+      (function f(n){const dt=Math.min(.05,(n-last)/1000);last=n;const st=SPD*dt;trav+=st;X+=dir*st;
+        if((dir<0&&X<=x)||(dir>0&&X>=x)){X=x;place();P.classList.remove('walk');return res();}
+        pose(WALK[Math.floor(trav/(STR/6))%6]);place();requestAnimationFrame(f);})(last);});}
+    async function idleLoop(tok){
+      while(tok===idleTok){
+        await sl(12000+Math.random()*14000);if(tok!==idleTok)return;
+        if(idle==='sleep')continue;
+        pose('sit');await sl(500);if(tok!==idleTok)return;pose('yawn');await sl(1900);if(tok!==idleTok)return;pose('sit');await sl(700);if(tok!==idleTok)return;pose(idle);
+      }
+    }
+    const api={
+      seated:()=>seated,
+      idleDe:c=>{cena=c;idle=(SEAT[c]||SEAT.starting).idle;if(seated){const t=++idleTok;pose('sit');sl(500).then(()=>{if(t===idleTok){pose(idle);idleLoop(t);}});}},
+      async levanta(){ // levanta, se espreguiça e sai andando pela esquerda (não espera a saída terminar)
+        seated=false;idleTok++;pose('sit');await sl(450);pose('stretch');await sl(1000);pose('stand');await sl(450);
+        api._saida=walkTo(-450);
+      },
+      async chega(c,espera){
+        cena=c;idle=(SEAT[c]||SEAT.starting).idle;
+        await Promise.all([api._saida||0,sl(espera||0)]);api._saida=null;
+        X=2400;place();pose('w1');await walkTo((SEAT[c]||SEAT.starting).x);
+        pose('stand');await sl(500);pose('stretch');await sl(1400);pose('sit');await sl(900);
+        seated=true;const t=++idleTok;pose(idle);idleLoop(t);
+      }
+    };
+    place();window.__paco=api;return api;
+  })();
+  let busy=false,want=null;
+  async function troca(c){
+    if(CENAS.indexOf(c)<0)return;
+    want=c;if(busy)return;busy=true;
+    while(want!==null){
+      const w=want;want=null;if(w===cfg.cena)continue;
+      if(Paco.seated()){await Paco.levanta();const d=entrarCena(w);await Paco.chega(w,d+250);}
+      else{entrarCena(w);Paco.idleDe(w);}
+    }
+    busy=false;
+  }
 
   /* ---------- Câmera: a oficina é uma só; cada cena olha para um canto ---------- */
   (function(){
@@ -674,11 +731,12 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     function pan(b){
       const my=++tok,a=ax,dist=Math.abs(b-a),dur=Math.min(3300,1500+dist*.28),t0=performance.now();
       try{localStorage.setItem('oficina_vista',Object.keys(X).find(k=>X[k]===b)||'');}catch(e){}
-      if(!dist)return;
+      if(!dist)return 0;
       (function f(n){if(my!==tok)return;const p=Math.min(1,(n-t0)/dur),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
         ax=a+(b-a)*e;set(ax,1+.045*Math.sin(Math.PI*p));if(p<1)requestAnimationFrame(f);else ax=b;})(t0);
+      return dur;
     }
-    window.__camera={X,MAP,ir:v=>{if(X[v]!==undefined)pan(X[v]);}};
+    window.__camera={X,MAP,ir:v=>{if(X[v]!==undefined)return pan(X[v]);return 0;}};
     try{localStorage.setItem('oficina_vista',dest);}catch(e){}
     if(from!==dest)addEventListener('oficina-ready',()=>setTimeout(()=>pan(X[dest]),500),{once:true});
   })();
@@ -694,7 +752,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     const sha=async s=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
     function conn(){
       let ws;try{ws=new WebSocket(url);}catch(e){return setTimeout(conn,3000);}
-      const aplica=n=>{const c=qual(n);if(c)entrarCena(c);};
+      const aplica=n=>{const c=qual(n);if(c)troca(c);};
       ws.onmessage=async ev=>{
         const m=JSON.parse(ev.data);
         if(m.op===0){const id={rpcVersion:1};const a=m.d.authentication;
