@@ -46,7 +46,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 #chatPanel{left:9.3%;right:8.6%;top:6.4%;bottom:7.2%;border-radius:6px;background:linear-gradient(180deg,rgba(14,9,7,.86),rgba(8,5,4,.92));box-shadow:inset 0 0 40px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,140,60,.08)}
 #chatMono{left:50%;top:50%;width:250px;transform:translate(-50%,-50%);opacity:.075;filter:sepia(1) saturate(2) brightness(1.1)}
 #chatHead{left:10px;top:-34px;width:420px;height:66px;z-index:3}
-.head-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-weight:800;letter-spacing:.24em;font-size:17px;color:var(--ambar);text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 12px rgba(255,122,26,.35);padding-left:.24em}
+.head-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;letter-spacing:.34em;font-size:34px;color:var(--ambar);text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(255,122,26,.4);padding-left:.34em}
 
 #logo{left:542px;top:34px;width:880px}
 
@@ -186,6 +186,10 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 #meia img{width:100%}
 @keyframes meiaSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 #snow{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#tm-arvore{z-index:0}
+#arv{position:absolute;left:-30px;top:-20px;width:640px;height:1000px;filter:blur(3.5px) brightness(1.05) saturate(1);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 72%,transparent 96%);mask-image:linear-gradient(90deg,#000 0,#000 72%,transparent 96%)}
+#arvLuz{position:absolute;left:-30px;top:-20px;width:640px;height:1000px;filter:blur(2px)}
+#arvLuz i{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;animation:twk 2.1s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -195,6 +199,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   <div id="lava" class="abs"></div>
   <div id="luz" class="abs"></div>
 
+  <div id="tm-arvore" class="tema"><canvas id="arv" width="640" height="1000"></canvas><div id="arvLuz"></div></div>
   <div class="abs in" id="forjaWrap" style="inset:0;--a:fromRight;--t:1.6s;--d:.35s">
     <img id="forja" class="abs" src="assets/forja.webp" alt="">
     <div id="fogo" class="abs"></div>
@@ -214,7 +219,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     <div id="chatHead" class="plate in" style="--a:drop;--t:1s;--d:1.35s;filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))">
       <img src="assets/placa-titulo.webp" alt="">
       <div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:7s"></div>
-      <div class="head-txt">CHAT DOS BIGODINHOS</div>
+      <div class="head-txt">CHAT</div>
     </div>
   </div>
 
@@ -427,9 +432,9 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   })();
   /* ---------- Paçoca (respira por tiras + pisca) ---------- */
   (function(){
-    const c=$('#pc'),g=c.getContext('2d'),im=new Image();im.src='assets/pacoca.webp';
+    const c=$('#pc'),g=c.getContext('2d'),im=new Image();im.src='assets/pacoca.webp';const hat=new Image();hat.src='assets/natal-gorro.webp';
     const W=1000,H=666,SPLIT=430,STRIP=4;let t0=performance.now(),nextBlink=2500+Math.random()*2000,blinkT=-1;
-    const eyes=[[692,190,40,44],[788,178,34,38]];
+    const eyes=[[692,190,40,44],[788,178,34,38]];const HW=290,HROT=.1,HAX=.55,HAY=.62;
     const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
     function draw(ts){
       requestAnimationFrame(draw);
@@ -442,6 +447,14 @@ img{display:block;user-select:none;-webkit-user-drag:none}
         g.drawImage(im,x,0,STRIP,SPLIT,x,dy,STRIP,SPLIT);
       }
       g.drawImage(im,0,SPLIT,W,H-SPLIT,0,SPLIT,W,H-SPLIT);
+      // gorro de Natal (acompanha a respiração da cabeça)
+      if(window.__natal&&hat.complete&&hat.naturalWidth){
+        const hx=692,hy=118,dyh=-3.6*br*(sm(130,420,hx)*(1-sm(560,700,hx)*0.45));
+        const sw=Math.sin(t*1.7-.6)*0.018;
+        g.save();g.translate(hx,hy+dyh);g.rotate(HROT+sw);
+        const hw=HW,hh=HW*hat.naturalHeight/hat.naturalWidth;
+        g.drawImage(hat,-hw*HAX,-hh*HAY,hw,hh);g.restore();
+      }
       // pisca
       if(ts>nextBlink&&blinkT<0){blinkT=ts;}
       if(blinkT>=0){
@@ -505,7 +518,52 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     const q=new URLSearchParams(location.search);let tema=(q.get('tema')||'auto').toLowerCase();
     if(tema==='auto'){const d=new Date(),m=d.getMonth()+1,dd=d.getDate();tema=(m===12&&dd<=25)?'natal':'nenhum';}
     const el=document.getElementById('tm-natal');
-    if(tema!=='natal'){el.remove();return;}
+    if(tema!=='natal'){el.remove();document.getElementById('tm-arvore').remove();return;}
+    window.__natal=true;
+    // árvore desfocada atrás do chat
+    (function(){
+      const a=document.getElementById('arv'),x=a.getContext('2d'),AW=640,AH=1000;let sd=7;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+      const cx0=290,topY=60,baseY=960,tiers=8;
+      // tronco
+      const tg=x.createLinearGradient(290,0,350,0);tg.addColorStop(0,'#1a0f0a');tg.addColorStop(.5,'#3a2418');tg.addColorStop(1,'#140a06');x.fillStyle=tg;x.fillRect(296,baseY-30,48,90);
+      for(let i=tiers-1;i>=0;i--){
+        const t0=i/tiers,t1=(i+1)/tiers;
+        const y0=topY+(baseY-topY)*(t0*0.86),y1=topY+(baseY-topY)*(Math.min(1,t1*0.86+0.2));
+        const w1=24+Math.pow(t1,1.05)*400;
+        // silhueta com borda irregular
+        x.beginPath();x.moveTo(cx0,y0);
+        const N=16;
+        for(let k=1;k<=N;k++){const f=k/N,yy=y0+(y1-y0)*f,ww=w1*f;x.lineTo(cx0+ww+(k%2?-9:6)*rr()+4,yy+(rr()-.5)*6);}
+        for(let k=N;k>=1;k--){const f=k/N,yy=y0+(y1-y0)*f,ww=w1*f;x.lineTo(cx0-ww-(k%2?-9:6)*rr()-4,yy+(rr()-.5)*6);}
+        x.closePath();
+        const g=x.createLinearGradient(cx0-w1,0,cx0+w1,0);
+        g.addColorStop(0,'#10241a');g.addColorStop(.35,'#2e6038');g.addColorStop(.6,'#275230');g.addColorStop(1,'#12301c');
+        x.fillStyle=g;x.fill();
+        // agulhas
+        x.save();x.clip();
+        for(let n=0;n<900;n++){const f=rr(),yy=y0+(y1-y0)*f,ww=w1*f,xx=cx0+(rr()*2-1)*ww;
+          const L=10+rr()*16,an=(xx>cx0?1:-1)*(.5+rr()*.7);
+          x.strokeStyle=rr()<.5?'rgba(96,160,92,.6)':'rgba(8,22,12,.7)';x.lineWidth=1.8;x.beginPath();x.moveTo(xx,yy);x.lineTo(xx+Math.sin(an)*L,yy+Math.cos(an)*L*.8);x.stroke();}
+        // sombra sob o andar de cima
+        const sg=x.createLinearGradient(0,y0,0,y0+(y1-y0)*.45);sg.addColorStop(0,'rgba(0,0,0,.55)');sg.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=sg;x.fillRect(0,y0,AW,(y1-y0)*.45);
+        x.restore();
+      }
+      // luz quente de forja na borda direita
+      x.globalCompositeOperation='source-atop';
+      const wg=x.createLinearGradient(0,0,AW,0);wg.addColorStop(.55,'rgba(255,120,40,0)');wg.addColorStop(1,'rgba(255,110,30,.22)');x.fillStyle=wg;x.fillRect(0,0,AW,AH);
+      x.globalCompositeOperation='source-over';
+      // luzinhas (bokeh) + estrela
+      const lz=document.getElementById('arvLuz'),cols=['255,214,120','255,90,60','255,176,64','255,240,190'];
+      const place=[];
+      for(let n=0;n<64;n++){const f=.12+rr()*.88,yy=topY+(baseY-topY)*(f*0.86+.08),ww=24+Math.pow(Math.min(1,f*.86+.12),1.05)*400*.85;
+        place.push([cx0+(rr()<.5?-1:1)*(.45+rr()*.55)*ww,yy]);}
+      place.forEach((p,i)=>{const b=document.createElement('i'),c=cols[i%4];b.style.left=p[0]+'px';b.style.top=p[1]+'px';
+        b.style.background='radial-gradient(circle,rgba('+c+',.95),rgba('+c+',.35) 45%,rgba('+c+',0) 72%)';
+        b.style.animationDelay=(-(i*.43)%2.1).toFixed(2)+'s';b.style.animationDuration=(1.6+(i%5)*.3)+'s';lz.appendChild(b);});
+      const st=document.createElement('i');st.style.cssText='left:'+cx0+'px;top:'+(topY-4)+'px;width:70px;height:70px;margin:-35px 0 0 -35px;background:radial-gradient(circle,rgba(255,240,190,1),rgba(255,176,64,.5) 40%,rgba(255,150,40,0) 72%);animation:twk 3s ease-in-out infinite';lz.appendChild(st);
+    })();
+    setTimeout(()=>document.getElementById('tm-arvore').classList.add('on'),3000);
+
     // luzinhas piscando na guirlanda (posições em % da imagem)
     const L=[[16.5,21.2],[89.9,29.9],[30.3,33.1],[10.8,37.9],[73,36.9],[25.2,49.2],[34.3,61.7],[67,55],[58.7,31.2],[41.1,31.1],[84.5,22.6],[19.8,32]];
     const gui=document.getElementById('gui'),W=800,H=800*193/1100;

@@ -39,3 +39,6 @@ Quando chega a 0 aparece "ENTRANDO AO VIVO" e tudo some, revelando a imagem real
 - `&desf=60` → segundos antes do fim em que o modo começa (padrão 60). `&desf=0` desliga.
 - Para o desfoque de verdade da webcam, o OBS precisa de um filtro de blur na webcam (plugin Composite Blur ou StreamFX) por baixo desta fonte de navegador.
 - A fonte de navegador precisa ter fundo transparente (não colocar CSS de fundo) e a webcam/jogo ficar atrás dela na mesma cena.
+
+## Tema Natal (`&tema=natal`, automático de 1 a 25/12)
+Guirlanda com luzes piscando, meia balançando, neve, gorro no Paçoca e árvore desfocada atrás do chat. `&tema=nenhum` desliga.
