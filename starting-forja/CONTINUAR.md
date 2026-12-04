@@ -10,7 +10,12 @@
 - Temas por data com `&tema=` (natal/nenhum/auto), em `.tema` dentro de `#scene`.
 - Parâmetros do Starting: `min`, `hora`, `titulo`, `seg`, `sub`, `fim`, `canal`, `demo`, `semchat`, `desf`, `tema`.
 
-**Próximas telas sugeridas:** BRB/Já volto, Encerrando, Só conversando, Cena de jogo (moldura de webcam + chat).
+**Próximas telas sugeridas:** BRB/Já volto, Só conversando, Cena de jogo (moldura de webcam + chat).
 
 **Repositório:** hjeancarlos/overlays-tiljhin (pasta `starting-forja/`). Pages: https://hjeancarlos.github.io/overlays-tiljhin/starting-forja/index.html
 **Pasta local:** Marca TIL JHIN / OVERLAYS · Kit Forja animado / 3_animacao
+
+## Encerrando (04/12/2026) · pronta
+Pasta `encerrando-forja/` (local: `3_animacao/encerrando/`). Autossuficiente, com seus próprios `assets/`. Painel REDES no lugar do chat, placa de frases rotativas, placa grande "PRÓXIMA LIVE" (`prox=`), últimos seg/sub, forja que esfria. Ver o LEIA-ME dela.
+Pages: https://hjeancarlos.github.io/overlays-tiljhin/encerrando-forja/index.html
+**Faltam:** BRB/Já volto, Só conversando, Cena de jogo. Peças que ainda dependem do GPT: Paçoca novo (a Starting está sem ele).
