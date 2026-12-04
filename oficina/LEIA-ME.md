@@ -22,6 +22,5 @@ A senha fica só na URL local do OBS; não compartilhe o link com ela.
 Parâmetros: cena, tema=natal|nenhum, min, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa.
 Testado só com OBS simulado; falta confirmar no OBS real.
 
-## Paçoca (elemento geral)
-Fica fixo na tela, passa por todas as cenas: entra andando pela direita, se espreguiça e senta; de vez em quando boceja. Na troca de cena ele levanta e sai pela esquerda, a câmera anda e ele entra de novo na cena nova (no BRB ele dorme).
-Paçoca agora é um vídeo com transparência (assets/pc-entrada.webm, gerado no Kling): ele entra andando, fareja, senta e fica respirando. Na troca de cena ele sobe e some com um pulinho. `&paco=0` desliga.
+## Paçoca
+Fica parado no canto da forja (Starting), como na tela original. Ideia de Paçoca andando/vídeo foi testada (poses e vídeo Kling) e descartada em 04/12/2026.
