@@ -131,7 +131,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 /* ---------- correntes ---------- */
 .chain{position:absolute;transform-origin:50% 0;filter:drop-shadow(0 6px 5px rgba(0,0,0,.65));animation:swing var(--sw,6s) ease-in-out var(--sd,0s) infinite alternate}
 @keyframes swing{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
-#pacoca{position:absolute;left:0;top:752px;width:492px;height:328px}
+#pacoca{position:absolute;left:0;top:743px;width:492px;height:377px}
 #pacoca .sh{position:absolute;left:2%;right:0;bottom:-4px;height:34px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.85),rgba(0,0,0,.4) 55%,transparent 72%)}
 #pacoca canvas{position:relative;width:100%;height:100%;display:block}
 @keyframes pbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.03)}}
@@ -257,7 +257,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   </div>
 
   <div id="fogB" class="abs"></div>
-  <div id="pacoca"><div class="sh"></div><canvas id="pc" width="1000" height="666"></canvas></div>
+  <div id="pacoca"><div class="sh"></div><canvas id="pc" width="1000" height="766"></canvas></div>
 
   <!-- BIGORNA -->
   <div id="strikeFlash" class="abs"></div>
@@ -447,7 +447,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
       requestAnimationFrame(draw);
       if(!im.complete||!im.naturalWidth)return;
       const t=(ts-t0)/1000,br=Math.sin(t*1.7)*0.5+0.5; // respiração ~3.7s
-      g.clearRect(0,0,W,H);
+      g.setTransform(1,0,0,1,0,100);g.clearRect(0,-100,W,H+100);
       for(let x=0;x<W;x+=STRIP){
         const w=sm(130,420,x)*(1-sm(560,700,x)*0.45)+(x>=560?0.0:0);
         const dy=-3.6*br*w;
