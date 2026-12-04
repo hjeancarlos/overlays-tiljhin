@@ -47,8 +47,8 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 .head-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.16em;font-size:17px;color:var(--ambar);text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 12px rgba(255,122,26,.35);padding-left:.16em}
 
 #logo{left:542px;top:34px;width:880px}
-
-#logo canvas{width:100%;display:block;animation:breathe 6s ease-in-out infinite;transform-origin:50% 60%}
+#logo{animation:twist 15s cubic-bezier(.45,0,.25,1) -6s infinite}
+#logo img{width:100%;animation:breathe 6s ease-in-out infinite;transform-origin:50% 60%;filter:drop-shadow(0 8px 22px rgba(0,0,0,.7))}
 #logoGlow{left:542px;top:34px;width:880px;height:227px;background:radial-gradient(ellipse 50% 60% at 50% 55%,rgba(255,150,50,.38),transparent 70%);mix-blend-mode:screen;animation:glowPulse 4.5s ease-in-out infinite}
 @keyframes twist{
   0%,60%{transform:perspective(1500px) rotateY(0) rotateX(0) scale(1)}
@@ -172,7 +172,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 
   <!-- LOGO -->
   <div id="logoGlow" class="abs in" style="--a:fadeIn2;--t:2s;--d:.9s"></div>
-  <div id="logo" class="abs in"><canvas id="lg" width="1760" height="454"></canvas><div id="logoShine" class="abs"></div></div>
+  <div id="logo" class="abs in"><img src="assets/logo.webp" alt="TIL JHIN"><div id="logoShine" class="abs"></div></div>
 
   <!-- TÍTULO -->
   <div id="titulo" class="plate in" style="--a:grow;--t:1.1s;--d:1.5s">
@@ -296,35 +296,6 @@ img{display:block;user-select:none;-webkit-user-drag:none}
   setTimeout(function(){ if(!seMode){ // OBS direto / demo
     setNames(cfg.seg||'gustavo12_29',cfg.sub||'chzem');start(); } },250);
 
-
-
-  /* ---------- Logo: cada letra gira (flip 360° no eixo horizontal), em cascata ---------- */
-  (function(){
-    const c=$('#lg'),g=c.getContext('2d'),im=new Image();im.src='assets/logo.webp';
-    const W=c.width,H=c.height,PER=7000,FLIP=650,STAG=100,T0=1800;
-    const cuts=[0,420,540,745,975,1215,1335,1768]; // limites das letras (px do arquivo 1768)
-    const k=W/1768,kx=im.naturalWidth?1:1;let t0=performance.now(),idle=false;
-    const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-    function draw(ts){
-      requestAnimationFrame(draw);
-      if(!im.complete||!im.naturalWidth)return;
-      const e=(ts-t0+PER-T0)%PER, total=FLIP+STAG*(cuts.length-2);
-      if(e>total){if(!idle){g.clearRect(0,0,W,H);g.drawImage(im,0,0,W,H);idle=true;}return;}
-      idle=false;g.clearRect(0,0,W,H);
-      for(let n=0;n<cuts.length-1;n++){
-        const p=Math.max(0,Math.min(1,(e-n*STAG)/FLIP)), th=ease(p)*Math.PI*2;
-        const sy=Math.cos(th), x0=cuts[n]*k, w=(cuts[n+1]-cuts[n])*k;
-        const sx=cuts[n]*im.naturalWidth/1768, sw=(cuts[n+1]-cuts[n])*im.naturalWidth/1768;
-        const lift=Math.sin(Math.PI*p)*-14; // sobe um pouco no giro
-        const h=H*Math.abs(sy);
-        g.save();g.globalAlpha=1-0.35*(1-Math.abs(sy));
-        if(sy<0){g.translate(0,H/2+lift);g.scale(1,-1);g.translate(0,-H/2);g.drawImage(im,sx,0,sw,im.naturalHeight,x0,H/2-h/2,w,h);}
-        else g.drawImage(im,sx,0,sw,im.naturalHeight,x0,H/2-h/2+lift,w,h);
-        g.restore();
-      }
-    }
-    requestAnimationFrame(draw);
-  })();
 
   /* ---------- Paçoca (respira por tiras + pisca) ---------- */
   (function(){
