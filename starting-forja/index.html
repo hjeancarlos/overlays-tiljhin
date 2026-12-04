@@ -5,7 +5,7 @@
 <title>TIL JHIN · Starting · Forja</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --carvao:#0d0807; --ferro:#3a2a24; --brasa:#ff7a1a; --ambar:#f2b45a; --tecido:#7a1414; --creme:#f6e6c8;
@@ -112,6 +112,20 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 #stage.urgent #digitsGlow{animation-duration:.5s}
 #stage.urgent #tbar i{background:linear-gradient(90deg,#7a0c0c,#e0301a 60%,#ff8a4a)}
 
+
+/* ---------- chat próprio ---------- */
+#chatList{position:absolute;left:5.2%;right:5.2%;top:3.5%;bottom:3%;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%)}
+.msg{position:relative;padding:8px 10px 9px 14px;border-radius:3px;font-family:'Montserrat','Segoe UI',sans-serif;font-weight:500;font-size:17px;line-height:1.28;color:var(--creme);word-break:break-word;
+  background:linear-gradient(90deg,rgba(74,34,22,.62),rgba(30,16,12,.35) 70%,transparent);box-shadow:inset 0 -1px 0 rgba(255,140,60,.10);text-shadow:0 1px 2px rgba(0,0,0,.9);animation:msgIn .55s var(--ease) both}
+.msg:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:2px;background:linear-gradient(180deg,#ffd27a,#ff7a1a 60%,#8a2a08);box-shadow:0 0 8px rgba(255,120,30,.55)}
+.msg .nk{font-weight:700;color:var(--ambar);margin-right:7px;letter-spacing:.01em}
+.msg .bd{display:inline-block;width:auto;height:18px;vertical-align:-3px;margin-right:5px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+.msg .em{display:inline-block;width:auto;height:26px;vertical-align:-7px;margin:0 1px}
+.msg.out{animation:msgOut .5s ease-in forwards}
+@keyframes msgIn{0%{opacity:0;transform:translateX(-26px);filter:brightness(2.2)}60%{filter:brightness(1.4)}100%{opacity:1;transform:none;filter:none}}
+@keyframes msgOut{to{opacity:0;transform:translateY(-12px)}}
+
 /* ---------- correntes ---------- */
 .chain{position:absolute;transform-origin:50% 0;filter:drop-shadow(0 6px 5px rgba(0,0,0,.65));animation:swing var(--sw,6s) ease-in-out var(--sd,0s) infinite alternate}
 @keyframes swing{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
@@ -160,7 +174,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 
   <!-- CHAT -->
   <div id="chat" class="plate in" style="--a:fromLeft;--t:1.2s;--d:.7s">
-    <div id="chatPanel" class="abs"><img id="chatMono" class="abs" src="assets/monograma.webp" alt=""></div>
+    <div id="chatPanel" class="abs"><img id="chatMono" class="abs" src="assets/monograma.webp" alt=""><div id="chatList"></div></div>
     <img src="assets/moldura.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">
     <div class="shine" style="--m:url(assets/moldura.webp);--sd:5s"></div>
     <div id="chatHead" class="plate in" style="--a:drop;--t:1s;--d:1.35s;filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))">
@@ -303,7 +317,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     const c=$('#lg'),g=c.getContext('2d');
     const M=[[0, 0, 603, 456], [373, 39, 238, 391], [486, 12, 329, 422], [699, 48, 313, 408], [926, 42, 358, 399], [1158, 39, 237, 385], [1268, 47, 500, 409]]; // [x,y,w,h] de cada letra no arquivo da logo (1768x456)
     const K=c.width/1768,AX=232; // eixo do giro (y no arquivo)
-    const PER=7000,FLIP=900,STAG=110,T0=1800;
+    const PER=7000,FLIP=560,STAG=90,T0=1800;
     const L=M.map((m,i)=>{const im=new Image();im.src='assets/logo-'+i+'.webp';return im;});
     const ease=t=>.5-Math.cos(Math.PI*t)/2;
     let t0=performance.now(),idle=false;
@@ -328,6 +342,44 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     requestAnimationFrame(draw);
   })();
 
+
+  /* ---------- Chat da Twitch (leitura anônima, sem login) + ponte p/ outras plataformas ---------- */
+  (function(){
+    const list=$('#chatList');const MAX=14;
+    const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function add(o){ // o:{nick,msg,emotes:[{id,a,b}],sub,mod,vip,bc}
+      let html='',t=o.msg||'';
+      if(o.emotes&&o.emotes.length){const ems=o.emotes.slice().sort((x,y)=>x.a-y.a);let p=0,ch=[...t];
+        ems.forEach(e=>{html+=esc(ch.slice(p,e.a).join(''))+'<img class="em" src="https://static-cdn.jtvnw.net/emoticons/v2/'+e.id+'/default/dark/2.0" alt="">';p=e.b+1;});
+        html+=esc(ch.slice(p).join(''));}
+      else html=esc(t);
+      const el=document.createElement('div');el.className='msg';
+      let bd='';if(o.bc)bd+='<img class="bd" src="assets/monograma.webp" alt="">';if(o.mod)bd+='<img class="bd" src="assets/gema.webp" alt="">';if(o.sub)bd+='<img class="bd" src="assets/bigode-ferro.webp" alt="">';
+      el.innerHTML=bd+'<span class="nk">'+esc(o.nick||'')+'</span>'+html;
+      list.appendChild(el);
+      while(list.children.length>MAX){const f=list.firstChild;list.removeChild(f);}
+    }
+    window.addEventListener('message',e=>{const d=e.data;if(d&&d.chat)add(d.chat);});
+    window.__chat=add;
+    const q=new URLSearchParams(location.search),canal=(q.get('canal')||'tiljhin').toLowerCase().replace('#','');
+    if(q.has('demo')){[['Bigodinho_01','Bora que a forja já esquentou! 🔥',1],['maria_gamer','boa noite chat','0'],['ZeCarlos','hoje tem DBD ou Overwatch?',1],['LuaNegra','o Paçoca tá lindo nessa overlay',0]].forEach((m,i)=>setTimeout(()=>add({nick:m[0],msg:m[1],sub:m[2]==1}),400+i*350));}
+    function conn(){
+      let ws;try{ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');}catch(e){return;}
+      ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');ws.send('PASS SCHMOOPIIE');ws.send('NICK justinfan'+(10000+Math.random()*80000|0));ws.send('JOIN #'+canal);};
+      ws.onmessage=ev=>{ev.data.split('\r\n').forEach(line=>{
+        if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}
+        const m=line.match(/^@(\S+) :([^!]+)![^ ]+ PRIVMSG #\S+ :(.*)$/);if(!m)return;
+        const tg={};m[1].split(';').forEach(p=>{const i=p.indexOf('=');tg[p.slice(0,i)]=p.slice(i+1);});
+        let msg=m[3];if(msg.startsWith('\u0001ACTION '))msg=msg.slice(8).replace(/\u0001$/,'');
+        if(/^!/.test(msg))return; // esconde comandos de bot
+        const emotes=[];(tg.emotes||'').split('/').forEach(g=>{if(!g)return;const [id,rs]=g.split(':');rs.split(',').forEach(r=>{const [a,b]=r.split('-').map(Number);emotes.push({id,a,b});});});
+        const bs=tg.badges||'';
+        add({nick:tg['display-name']||m[2],msg,emotes,sub:/subscriber|founder/.test(bs),mod:/moderator/.test(bs),bc:/broadcaster/.test(bs)});
+      });};
+      ws.onclose=()=>setTimeout(conn,4000);
+    }
+    if(!q.has('semchat'))conn();
+  })();
   /* ---------- Paçoca (respira por tiras + pisca) ---------- */
   (function(){
     const c=$('#pc'),g=c.getContext('2d'),im=new Image();im.src='assets/pacoca.webp';
