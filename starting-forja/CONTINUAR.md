@@ -15,7 +15,8 @@
 **Repositório:** hjeancarlos/overlays-tiljhin (pasta `starting-forja/`). Pages: https://hjeancarlos.github.io/overlays-tiljhin/starting-forja/index.html
 **Pasta local:** Marca TIL JHIN / OVERLAYS · Kit Forja animado / 3_animacao
 
-## Encerrando (04/12/2026) · pronta
-Pasta `encerrando-forja/` (local: `3_animacao/encerrando/`). Autossuficiente, com seus próprios `assets/`. Painel REDES no lugar do chat, placa de frases rotativas, placa grande "PRÓXIMA LIVE" (`prox=`), últimos seg/sub, forja que esfria. Ver o LEIA-ME dela.
-Pages: https://hjeancarlos.github.io/overlays-tiljhin/encerrando-forja/index.html
-**Faltam:** BRB/Já volto, Só conversando, Cena de jogo. Peças que ainda dependem do GPT: Paçoca novo (a Starting está sem ele).
+## Oficina (04/12/2026) · pasta `oficina/` (local: `3_animacao/oficina/`)
+Todas as telas numa página só, com câmera: panorama da oficina (porta | estante | bancada | forja) e `?cena=starting|encerrando|brb|conversa|jogo`. Starting e Encerrando prontas dentro dela; brb/conversa/jogo têm o cenário, falta a UI. Ver o LEIA-ME da pasta.
+As páginas antigas `starting-forja/` e `encerrando-forja/` continuam até a oficina ser confirmada no OBS; depois podem ser apagadas.
+Panorama costurado de 3 imagens do GPT (bancada, estante, porta) + fundo da Starting; versão 1 em `panorama/`.
+**Faltam:** UI do BRB, Só conversando e Cena de jogo; tirar a hera verde da estante (fora da paleta); conferir a costura em movimento no OBS.
