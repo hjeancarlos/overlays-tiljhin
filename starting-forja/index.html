@@ -131,7 +131,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 /* ---------- correntes ---------- */
 .chain{position:absolute;transform-origin:50% 0;filter:drop-shadow(0 6px 5px rgba(0,0,0,.65));animation:swing var(--sw,6s) ease-in-out var(--sd,0s) infinite alternate}
 @keyframes swing{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
-#pacoca{position:absolute;left:26px;top:806px;width:410px;height:273px}
+#pacoca{position:absolute;left:0;top:752px;width:492px;height:328px}
 #pacoca .sh{position:absolute;left:2%;right:0;bottom:-4px;height:34px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.85),rgba(0,0,0,.4) 55%,transparent 72%)}
 #pacoca canvas{position:relative;width:100%;height:100%;display:block}
 @keyframes pbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.03)}}
@@ -177,18 +177,18 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 /* ---------- temas de data ---------- */
 .tema{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease;pointer-events:none}
 .tema.on{opacity:1}
-#gui{position:absolute;left:582px;top:-6px;width:800px;transform-origin:50% 0;animation:guiSway 7s ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+#gui{position:absolute;left:542px;top:-30px;width:880px;transform-origin:50% 0;animation:guiSway 7s ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
 #gui img{width:100%}
 @keyframes guiSway{from{transform:rotate(-.45deg)}to{transform:rotate(.45deg)}}
 .bulb{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.95),rgba(255,176,64,.5) 38%,rgba(255,120,20,0) 70%);animation:twk 1.7s ease-in-out infinite}
 @keyframes twk{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
-#meia{position:absolute;left:1640px;top:234px;width:78px;transform-origin:50% 5%;animation:meiaSway 4.4s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px rgba(0,0,0,.65))}
+#meia{position:absolute;left:1626px;top:230px;width:106px;transform-origin:50% 5%;animation:meiaSway 4.4s ease-in-out infinite alternate;filter:drop-shadow(0 6px 6px rgba(0,0,0,.65))}
 #meia img{width:100%}
 @keyframes meiaSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 #snow{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #tm-arvore{z-index:0}
-#arv{position:absolute;left:-80px;top:-34px;width:741px;height:1000px;filter:blur(3.5px) brightness(.8);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 74%,transparent 97%);mask-image:linear-gradient(90deg,#000 0,#000 74%,transparent 97%)}
-#arvLuz{position:absolute;left:-80px;top:-34px;width:741px;height:1000px;filter:blur(2px)}
+#arv{position:absolute;left:-120px;top:-200px;width:926px;height:1250px;filter:blur(4.5px) brightness(.8);-webkit-mask-image:linear-gradient(90deg,#000 0,#000 74%,transparent 97%);mask-image:linear-gradient(90deg,#000 0,#000 74%,transparent 97%)}
+#arvLuz{position:absolute;left:-120px;top:-200px;width:926px;height:1250px;filter:blur(2.5px)}
 #arvLuz i{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;animation:twk 2.1s ease-in-out infinite}
 #presentes{position:absolute;left:1405px;top:912px;width:190px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.7))}
 #presentes img{width:100%;display:block}
@@ -529,14 +529,14 @@ img{display:block;user-select:none;-webkit-user-drag:none}
     window.__natal=true;
     // luzinhas piscando na árvore (posições em % da imagem)
     (function(){const lz=document.getElementById('arvLuz'),cols=['255,214,120','255,90,60','255,176,64','255,240,190'];let sd=11;const rr=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-      for(let n=0;n<44;n++){const f=.16+rr()*.8,hw=.06+f*.46,px=(.5+(rr()*2-1)*hw)*741,py=(f*.95+.04)*1000,c=cols[n%4];
+      for(let n=0;n<60;n++){const f=.16+rr()*.8,hw=.06+f*.46,px=(.5+(rr()*2-1)*hw)*926,py=(f*.95+.04)*1250,c=cols[n%4];
         const i=document.createElement('i');i.style.left=px+'px';i.style.top=py+'px';i.style.background='radial-gradient(circle,rgba('+c+',.9),rgba('+c+',.3) 45%,rgba('+c+',0) 72%)';
         i.style.animationDelay=(-(n*.43)%2.1).toFixed(2)+'s';i.style.animationDuration=(1.6+(n%5)*.3)+'s';lz.appendChild(i);}})();
     setTimeout(()=>document.getElementById('tm-arvore').classList.add('on'),3000);
 
     // luzinhas piscando na guirlanda (posições em % da imagem)
     const L=[[16.5,21.2],[89.9,29.9],[30.3,33.1],[10.8,37.9],[73,36.9],[25.2,49.2],[34.3,61.7],[67,55],[58.7,31.2],[41.1,31.1],[84.5,22.6],[19.8,32]];
-    const gui=document.getElementById('gui'),W=800,H=800*193/1100;
+    const gui=document.getElementById('gui'),W=880,H=880*193/1100;
     L.forEach((p,i)=>{const b=document.createElement('i');b.className='bulb';b.style.left=(p[0]/100*W)+'px';b.style.top=(p[1]/100*H)+'px';b.style.animationDelay=(-(i*.37)%1.7).toFixed(2)+'s';b.style.animationDuration=(1.3+(i%4)*.25)+'s';gui.appendChild(b);});
     setTimeout(()=>el.classList.add('on'),3600);
     // neve
