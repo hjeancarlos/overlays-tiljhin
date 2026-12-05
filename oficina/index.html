@@ -133,6 +133,9 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 #pacoca{position:absolute;left:0;top:743px;width:492px;height:377px}
 #pacoca .sh{position:absolute;left:2%;right:0;bottom:-4px;height:34px;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.85),rgba(0,0,0,.4) 55%,transparent 72%)}
 #pacoca canvas{position:relative;width:100%;height:100%;display:block}
+body.paco-anim #pacoca{display:none}
+#pacoV{position:absolute;left:0;top:600px;width:1920px;height:480px;pointer-events:none}
+#pacoV video{position:absolute;left:0;top:0;width:1920px;height:480px;visibility:hidden}
 @keyframes pbreathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.03)}}
 .fogB{inset:auto 0 0 0;height:240px;background:radial-gradient(ellipse 45% 100% at 30% 100%,rgba(255,120,40,.10),transparent 100%),radial-gradient(ellipse 40% 100% at 80% 100%,rgba(60,40,36,.35),transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent);animation:fogm 9s ease-in-out infinite alternate;pointer-events:none}
 @keyframes fogm{from{opacity:.65}to{opacity:1}}
@@ -311,6 +314,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
       <div class="tx"><div class="lb">ÚLTIMO SUB</div><div class="nm" id="nmSub">—</div></div>
     </div>
     
+    <div id="pacoV"><video id="pvE" src="assets/paco-entrada.webm" muted playsinline preload="auto"></video><video id="pvR" src="assets/paco-respira.webm" muted playsinline preload="auto" loop></video><video id="pvS" src="assets/paco-saida.webm" muted playsinline preload="auto"></video></div>
     <div id="tm-natal" class="tema tm-n">
       <div id="gui"><img src="assets/natal-guirlanda.webp" alt=""></div>
       <canvas id="snow" width="1920" height="1080"></canvas>
@@ -679,7 +683,50 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
   addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)troca(String(d.cena).toLowerCase());});
 
   /* ---------- Paçoca: um só, passa por todas as cenas ---------- */
-  const Paco={seated:()=>false,levanta:async()=>{},chega:async()=>{},idleDe:()=>{}};
+  const Paco=(function(){
+    /* Paçoca animado (vídeos com transparência): entra andando pela direita, senta, deita e respira;
+       ao trocar de cena ele levanta e sai correndo pela esquerda antes da câmera andar.
+       ?paco=estatico volta ao Paçoca parado de antes. */
+    const nada={seated:()=>false,levanta:async()=>{},chega:async()=>{},idleDe:()=>{}};
+    if(q.get('paco')==='estatico')return nada;
+    const E=$('#pvE'),R=$('#pvR'),S=$('#pvS');if(!E||!R||!S)return nada;
+    const all=[E,R,S],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    let st='fora',tok=0,pronto=false,tipo=0;const LOOPMID=34/24; // ponto do respirar onde a saída emenda
+    function mostra(v){all.forEach(x=>{x.style.visibility=(x===v)?'visible':'hidden';});}
+    function esconde(){all.forEach(x=>{x.pause();x.style.visibility='hidden';});}
+    E.addEventListener('loadeddata',()=>{pronto=true;document.body.classList.add('paco-anim');});
+    function reset(){E.currentTime=0;R.currentTime=0;S.currentTime=0;E.playbackRate=1;}
+    async function entrar(){
+      if(!pronto||st==='entrando'||st==='deitado')return;
+      const my=++tok;st='entrando';reset();
+      mostra(E);try{await E.play();}catch(e){}
+      await new Promise(res=>{const f=()=>{E.removeEventListener('ended',f);res();};E.addEventListener('ended',f);});
+      if(my!==tok)return;
+      R.currentTime=0;mostra(R);try{await R.play();}catch(e){}
+      E.style.visibility='hidden';st='deitado';
+    }
+    async function sair(){
+      if(st==='entrando'){E.playbackRate=4;while(st==='entrando')await sleep(60);}
+      if(st!=='deitado')return;
+      // espera o respirar chegar no ponto da emenda (no máx. ~3 s)
+      const t0=performance.now();
+      while(Math.abs(R.currentTime-LOOPMID)>0.045&&performance.now()-t0<4000)await new Promise(r=>requestAnimationFrame(r));
+      const my=++tok;st='saindo';S.currentTime=0;mostra(S);try{await S.play();}catch(e){}
+      R.pause();R.style.visibility='hidden';
+      await new Promise(res=>{const f=()=>{S.removeEventListener('ended',f);res();};S.addEventListener('ended',f);setTimeout(res,6000);});
+      if(my!==tok)return;
+      esconde();st='fora';
+    }
+    // primeira carga na cena Starting: entra sozinho
+    addEventListener('oficina-ready',()=>{if(cfg.cena==='starting')setTimeout(()=>{if(cfg.cena==='starting')entrar();},1500);},{once:true});
+    return{
+      seated:()=>st==='entrando'||st==='deitado',
+      levanta:sair,
+      chega:async(w,d)=>{if(w==='starting'){await sleep(d||0);if(cfg.cena==='starting')entrar();}},
+      idleDe:(w,d)=>{if(w==='starting'){setTimeout(()=>{if(cfg.cena==='starting')entrar();},(d||0)+250);}else{++tok;esconde();st='fora';}},
+      teste:{entrar,sair}
+    };
+  })();
   let busy=false,want=null;
   async function troca(c){
     if(CENAS.indexOf(c)<0)return;
@@ -687,7 +734,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     while(want!==null){
       const w=want;want=null;if(w===cfg.cena)continue;
       if(Paco.seated()){await Paco.levanta();const d=entrarCena(w);await Paco.chega(w,d+250);}
-      else{entrarCena(w);Paco.idleDe(w);}
+      else{const d=entrarCena(w)||0;Paco.idleDe(w,d);}
     }
     busy=false;
   }
@@ -741,7 +788,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     conn();
   })();
 
-  window.__starting={strike,setNames,cfg,entrarCena};
+  window.__starting={strike,setNames,cfg,entrarCena,Paco};
 })();
 </script>
 </body>

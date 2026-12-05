@@ -22,8 +22,12 @@ A senha fica só na URL local do OBS; não compartilhe o link com ela.
 Parâmetros: cena, tema=natal|nenhum, min, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa.
 Testado só com OBS simulado; falta confirmar no OBS real.
 
-## Paçoca
-Fica parado no canto da forja (Starting), como na tela original. Ideia de Paçoca andando/vídeo foi testada (poses e vídeo Kling) e descartada em 04/12/2026.
+## Paçoca (animado, 05/12/2026)
+Vídeos com transparência (VP9 alpha, 1920x480, 24 fps) gerados no Google Flow e recortados do magenta: `assets/paco-entrada.webm` (entra andando pela direita, senta e deita), `paco-respira.webm` (deitado respirando, em loop) e `paco-saida.webm` (levanta e sai correndo pela esquerda).
+Fica na camada fixa da tela, na frente das plaquinhas, só na cena Starting. Ao abrir a página (ou voltar para Starting) ele entra; quando o OBS troca de cena (Stream Deck normal), ele espera o ponto certo do respirar, levanta e sai correndo, e só depois a câmera anda para a próxima cena.
+Se apertar a troca antes de ele terminar de entrar, a entrada acelera e ele sai logo em seguida.
+`&paco=estatico` volta ao Paçoca parado de antes (canvas com respiração e piscada). Se os vídeos não carregarem, também cai nele sozinho.
+A caminhada, sentar, deitar e sair vieram de clipes de IA (04/12/2026); a ideia anterior de poses/Kling foi descartada.
 
 ## Último seguidor / sub automático (fora do StreamElements)
 `&se=SEU_JWT` — a página consulta a API do StreamElements a cada 20 s (follower-latest / subscriber-latest, Twitch e YouTube). O JWT fica só na URL da fonte no OBS; não compartilhe nem mostre na tela. Sem `se=`, mostra "—" (ou `seg=`/`sub=` digitados).
