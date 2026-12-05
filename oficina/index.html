@@ -241,6 +241,13 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
   background:repeating-linear-gradient(135deg,#1b1210 0 22px,#150d0b 22px 44px);box-shadow:inset 0 0 0 2px rgba(255,140,60,.25)}
 #camGuia.on{display:flex}
 
+/* ---------- cena Jogo: a Oficina some e deixa só o jogo (a meia-lua é do widget META) ---------- */
+html.jogo,html.jogo body,html.jogo #stage{background:transparent!important}
+body[data-cena=jogo] #scene{opacity:0!important;transition:opacity .9s ease .1s}
+body[data-cena=conversa] #scene{transition:opacity .15s}
+#vCam.sai{transition:transform .8s cubic-bezier(.55,0,.85,.4),opacity .45s ease .35s}
+#camBrasas{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:7}
+
 </style>
 </head>
 <body>
@@ -713,7 +720,32 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
       const w=AP.w*p,h=AP.h*p;
       sc.style.clipPath='path(evenodd,"M0 0H1920V1080H0Z M'+(cx-w/2)+' '+(cy-h/2)+'h'+w+'v'+h+'h'+(-w)+'Z")';
     }
-    function fecha(){tok++;vc.classList.remove('on');sc.style.clipPath='';document.documentElement.classList.remove('camera');}
+    function limpa(){tok++;vc.classList.remove('on','sai');vc.style.transform='';vc.style.transformOrigin='';sc.style.clipPath='';document.documentElement.classList.remove('camera');}
+    function fecha(){limpa();}
+    // indo para o Jogo: a moldura encolhe e "voa" para a borda esquerda (onde está a meia-lua do META), com brasas
+    function paraJogo(){
+      if(!vc.classList.contains('on')){limpa();return;}
+      const my=++tok;
+      vc.style.transformOrigin='0px '+(AP.y+AP.h/2)+'px';
+      vc.classList.add('sai');
+      requestAnimationFrame(()=>{vc.style.transform='translate(0,0) scale(.3)';vc.classList.remove('on');});
+      brasas(my);
+      const t0=performance.now(),D=700;
+      (function f(n){if(my!==tok)return;const p=Math.min(1,(n-t0)/D);furo(1-p*p);if(p<1)requestAnimationFrame(f);else sc.style.clipPath='';})(t0);
+      setTimeout(()=>{if(my===tok)limpa();},1300);
+    }
+    function brasas(my){
+      let c=document.getElementById('camBrasas');
+      if(!c){c=document.createElement('canvas');c.id='camBrasas';c.width=1920;c.height=1080;document.getElementById('stage').appendChild(c);}
+      const g=c.getContext('2d'),P=[];
+      for(let i=0;i<70;i++)P.push({x:AP.x+Math.random()*AP.w,y:AP.y+Math.random()*AP.h,vx:-6-Math.random()*16,vy:(Math.random()-.5)*5,r:1.5+Math.random()*3.2,l:0,m:30+Math.random()*30});
+      (function f(){if(my!==tok){g.clearRect(0,0,1920,1080);return;}
+        g.clearRect(0,0,1920,1080);let vivo=0;
+        for(const a of P){a.l++;if(a.l>a.m)continue;vivo++;a.x+=a.vx;a.y+=a.vy;a.vx*=.97;const k=1-a.l/a.m;
+          const gr=g.createRadialGradient(a.x,a.y,0,a.x,a.y,a.r*4);gr.addColorStop(0,'rgba(255,230,160,'+k+')');gr.addColorStop(.4,'rgba(255,140,40,'+k*.6+')');gr.addColorStop(1,'rgba(255,90,10,0)');
+          g.fillStyle=gr;g.beginPath();g.arc(a.x,a.y,a.r*4,0,7);g.fill();}
+        if(vivo)requestAnimationFrame(f);else g.clearRect(0,0,1920,1080);})();
+    }
     async function abre(){
       const my=++tok;
       document.documentElement.classList.add('camera');
@@ -723,7 +755,7 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
       const t0=performance.now(),D=900;
       await new Promise(res=>{(function f(n){if(my!==tok)return res();const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);furo(e);if(p<1)requestAnimationFrame(f);else res();})(t0);});
     }
-    return{abre,fecha,AP};
+    return{abre,fecha,paraJogo,AP};
   })();
   const CENAS=['starting','encerrando','brb','conversa','jogo'];
   function entrarCena(c,semCam,forca){
@@ -731,11 +763,13 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
     cfg.cena=c;document.body.dataset.cena=c;stopTexto();
     if(c==='starting')iniciaStarting();else if(c==='encerrando')iniciaTexto();else{loopTok++;limpaModos();}
     let dur=0;if(!semCam&&window.__camera)dur=window.__camera.ir(window.__camera.MAP[c])||0;
-    if(c==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},dur);else Cam.fecha();
+    document.documentElement.classList.toggle('jogo',c==='jogo');
+    if(c==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},dur);else if(c==='jogo')Cam.paraJogo();else Cam.fecha();
     return dur;
   }
   addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)troca(String(d.cena).toLowerCase());});
 
+  if(cfg.cena==='jogo')document.documentElement.classList.add('jogo');
   addEventListener('oficina-ready',()=>{if(cfg.cena==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},400);},{once:true});
 
   /* ---------- Paçoca: um só, passa por todas as cenas ---------- */

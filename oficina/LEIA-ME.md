@@ -30,6 +30,11 @@ Ao entrar na cena, a câmera anda até a estante, a moldura acende e o buraco ab
 Parâmetros: `&guia=1` mostra uma área de teste "SUA WEBCAM AQUI" (para alinhar; tirar depois), `&camx=` e `&camy=` deslocam a moldura em pixels, `&camnome=TEXTO` troca o texto da placa (padrão BIGODINHOS).
 Teste no navegador: `.../oficina/index.html?cena=conversa&guia=1`.
 
+## Cena Jogo (transição Conversa → Jogo)
+Na cena Jogo a Oficina fica **transparente** (só o jogo aparece) e a meia-lua continua sendo do widget META do StreamElements.
+Ao ir da Conversa para o Jogo, a moldura da webcam encolhe e voa para a borda esquerda (onde fica a meia-lua), com brasas, enquanto o cenário se dissolve (~0,9 s). Na volta, o cenário reaparece, a moldura acende e o buraco abre.
+No OBS: use a MESMA fonte Navegador da Oficina nas cenas Starting, Conversa e Jogo (Adicionar existente), na Jogo por baixo do META. Transição do OBS: Desvanecer (Fade) de 300 a 500 ms.
+
 ## Paçoca
 Padrão: parado no canto da forja (canvas com respiração e piscada), como na tela original.
 
