@@ -43,6 +43,11 @@ Na cena Jogo a Oficina fica **transparente** (só o jogo aparece) e a meia-lua c
 Ao ir da Conversa para o Jogo, a moldura da webcam encolhe e voa para a borda esquerda (onde fica a meia-lua), com brasas, enquanto o cenário se dissolve (~0,9 s). Na volta, o cenário reaparece, a moldura acende e o buraco abre.
 No OBS: use a MESMA fonte Navegador da Oficina nas cenas Starting, Conversa e Jogo (Adicionar existente), na Jogo por baixo do META. Transição do OBS: Desvanecer (Fade) de 300 a 500 ms.
 
+## Ambiente completo (opt-in: `&ambiente=1`)
+Panorama novo (`assets/panorama-amb.webp`, gerado por `camwork/ambiente.py` a partir do panorama base + peças em `assets/amb/`): viga de madeira no teto, armário grande, barris, bancada completa com prateleira suspensa, tapete e tochas com luz que treme. Sem `&ambiente=1` tudo continua como antes.
+Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s aparece uma "coisa" na porta: silhueta, olhos (gelo, âmbar, brasa) que piscam, mão na porta, garras, corvo ou pegadas na neve. `&terror=0` desliga; `&terror=tudo` mostra todas juntas (para ajustar posição).
+Peças guardadas e ainda sem uso na página: `mesa` (mesa de taverna com bancos). Falta a teia de aranha.
+
 ## Paçoca
 Padrão: parado no canto da forja (canvas com respiração e piscada), como na tela original.
 

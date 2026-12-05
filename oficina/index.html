@@ -237,6 +237,11 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
 #tmpPn .bt{display:flex;gap:6px;margin-top:8px}
 #tmpPn button{flex:1;padding:6px 4px;border:0;border-radius:6px;font:700 12px system-ui;cursor:pointer;background:#d98a2b;color:#2a1405}
 #tmpPn button.g{background:#3a2412;color:#ffe9c4}
+.fk{position:absolute;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,70,.55),rgba(255,120,30,.18) 45%,transparent 70%);mix-blend-mode:screen;pointer-events:none;animation:fkA 2.3s ease-in-out infinite}
+@keyframes fkA{0%,100%{opacity:.55;transform:scale(.94)}20%{opacity:.95;transform:scale(1.04)}45%{opacity:.7;transform:scale(.98)}70%{opacity:1;transform:scale(1.08)}}
+#terror{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+#terror img{position:absolute;opacity:0;transition:opacity .9s ease,transform 1.1s ease;will-change:opacity,transform}
+#terror img.on{opacity:1}
 #vCam{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:6;opacity:0;transition:opacity .6s ease}
 #vCam.on{opacity:1}
 #camGlow{position:absolute;border-radius:4px;box-shadow:0 0 70px 14px rgba(255,110,30,.42),0 0 18px 2px rgba(255,150,60,.35);animation:glowPulse 4.5s ease-in-out infinite}
@@ -272,11 +277,11 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
 <div id="scene">
   <div id="drift" class="abs" style="inset:0"><div id="zoom" class="abs" style="inset:0;transform-origin:50% 50%">
    <div id="cam" class="abs" style="left:0;top:0;width:8340px;height:1080px">
-    <img id="pan" class="abs" src="assets/panorama.webp" alt="" style="left:0;top:0;width:8340px;height:1080px">
+    <img id="pan" class="abs" alt="" style="left:0;top:0;width:8340px;height:1080px"><script>document.getElementById("pan").src=new URLSearchParams(location.search).get("ambiente")==="1"?"assets/panorama-amb.webp":"assets/panorama.webp";</script>
 
     <!-- PORTA (Encerrando) -->
     <div id="vPorta" class="abs" style="left:0;top:0;width:1920px;height:1080px">
-      <div class="fogB abs"></div>
+      <div class="fogB abs"></div><div id="terror"></div>
       <div id="chatR" class="plate" style="left:1440px;top:118px">
         <img class="chain" src="assets/corrente-a.webp" style="left:56px;top:-198px;--sw:6.2s;--sd:-1s">
         <img class="chain" src="assets/corrente-a.webp" style="left:352px;top:-198px;--sw:6.2s;--sd:-3.1s">
@@ -809,9 +814,52 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     return{abre,fecha,paraJogo,AP};
   })();
   const CENAS=['starting','encerrando','brb','conversa','jogo'];
+
+  /* ---------- Ambiente (&ambiente=1): panorama mais cheio, tochas que tremem e "coisas" que aparecem na porta (Encerrando) ---------- */
+  const AMB=q.get('ambiente')==='1';
+  window.__terror=(function(){
+    if(!AMB)return function(){};
+    const cam=document.getElementById('cam');
+    [[2243,358],[4403,150],[5583,358],[6317,358]].forEach(function(p){const d=document.createElement('div');d.className='fk';d.style.left=p[0]+'px';d.style.top=p[1]+'px';d.style.animationDelay=(-Math.random()*2)+'s';cam.appendChild(d);});
+    const T=document.getElementById('terror'),B='assets/amb/';
+    const P={
+      silhueta:{f:'silhueta',x:70,y:455,h:500},
+      gelo:{f:'olhos-gelo',x:760,y:430,w:230},
+      ambar:{f:'olhos-ambar',x:1130,y:575,w:290},
+      brasa:{f:'olhos-brasa',x:330,y:300,w:210},
+      mao:{f:'mao',x:215,y:520,h:330},
+      garras:{f:'garras',x:60,y:360,h:300},
+      corvo:{f:'corvo',x:185,y:70,h:140},
+      pegadas:{f:'pegadas',x:130,y:905,w:640}
+    };
+    const el={};
+    Object.keys(P).forEach(function(k){const o=P[k],im=new Image();im.src=B+o.f+'.webp';im.alt='';im.style.left=o.x+'px';im.style.top=o.y+'px';if(o.h)im.style.height=o.h+'px';else im.style.width=o.w+'px';T.appendChild(im);el[k]=im;});
+    if(q.get('terror')==='tudo'){Object.keys(el).forEach(function(k){el[k].classList.add('on');});}
+    const tm=[];function at(f,ms){tm.push(setTimeout(f,ms));}
+    function show(k,ms,fn){const e=el[k];e.classList.add('on');if(fn)fn(e);at(function(){e.classList.remove('on');},ms);}
+    function piscar(k,ms){const e=el[k];e.classList.add('on');[1100,1250,1800,1950].forEach(function(t,i){at(function(){e.style.opacity=i%2?'':0;},t);});at(function(){e.style.opacity='';e.classList.remove('on');},ms);}
+    const EV=[
+      function(){show('silhueta',4200);},
+      function(){piscar('gelo',4000);},
+      function(){piscar('ambar',3800);},
+      function(){piscar('brasa',3600);},
+      function(){const e=el.mao;e.style.transform='translateX(-40px)';show('mao',3600,function(){requestAnimationFrame(function(){e.style.transform='none';});});at(function(){e.style.transform='translateX(-30px)';},3000);},
+      function(){show('garras',4200);},
+      function(){const e=el.corvo;e.style.transform='translateY(-30px)';show('corvo',4600,function(){requestAnimationFrame(function(){e.style.transform='none';});});at(function(){e.style.transform='translateY(-40px)';},3900);},
+      function(){show('pegadas',6500);}
+    ];
+    let last=-1,loop=0;
+    function proximo(tok){if(tok!==loop)return;at(function(){if(tok!==loop)return;let i;do{i=Math.floor(Math.random()*EV.length);}while(i===last);last=i;EV[i]();proximo(tok);},6000+Math.random()*8000);}
+    return function(c){
+      if(q.get('terror')==='tudo')return;
+      loop++;tm.splice(0).forEach(clearTimeout);Object.keys(el).forEach(function(k){el[k].classList.remove('on');el[k].style.opacity='';el[k].style.transform='';});
+      if(c==='encerrando'&&q.get('terror')!=='0'){const tok=loop;at(function(){proximo(tok);},2500);}
+    };
+  })();
+
   function entrarCena(c,semCam,forca){
     if(CENAS.indexOf(c)<0||(c===cfg.cena&&!forca))return;
-    cfg.cena=c;document.body.dataset.cena=c;stopTexto();
+    cfg.cena=c;document.body.dataset.cena=c;stopTexto();window.__terror(c);
     if(c==='starting')iniciaStarting();else if(c==='encerrando')iniciaTexto();else{loopTok++;limpaModos();}
     let dur=0;if(!semCam&&window.__camera)dur=window.__camera.ir(window.__camera.MAP[c])||0;
     document.documentElement.classList.toggle('jogo',c==='jogo');
@@ -821,6 +869,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
   addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)troca(String(d.cena).toLowerCase());});
 
   if(cfg.cena==='jogo')document.documentElement.classList.add('jogo');
+  addEventListener('oficina-ready',()=>{window.__terror(cfg.cena);});
   addEventListener('oficina-ready',()=>{if(cfg.cena==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},400);},{once:true});
 
   /* ---------- Paçoca: um só, passa por todas as cenas ---------- */
