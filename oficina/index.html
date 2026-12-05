@@ -849,7 +849,10 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
       gelo:{f:'olhos-gelo',x:760,y:430,w:230},
       ambar:{f:'olhos-ambar',x:1130,y:575,w:290},
       brasa:{f:'olhos-brasa',x:330,y:300,w:210},
-      garras:{f:'porta-garras',x:0,y:26,w:333},
+      garras:{f:'porta-garras',x:0,y:0,w:640},
+      barao:{f:'porta-barao',x:0,y:0,w:640},
+      corvo:{f:'porta-corvo',x:0,y:0,w:640},
+      mao:{f:'porta-mao',x:0,y:0,w:640},
       pegadas:{f:'pegadas',x:130,y:905,w:640}
     };
     const el={};
@@ -863,6 +866,9 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
       function(){piscar('ambar',3800);},
       function(){piscar('brasa',3600);},
       function(){show('garras',4600);},
+      function(){show('barao',4600);},
+      function(){show('corvo',4600);},
+      function(){show('mao',4000);},
       function(){show('pegadas',6500);}
     ];
     let last=-1,loop=0;
