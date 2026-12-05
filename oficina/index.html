@@ -237,6 +237,7 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
 #camPl{position:absolute;width:520px;height:85px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.7))}
 #camPl>img{width:100%;height:100%}
 #camPl .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;letter-spacing:.34em;font-size:30px;color:var(--ambar);text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(255,122,26,.4);padding-left:.34em;white-space:nowrap}
+#camPl .txt.urg{animation:finalPulse 1s ease-in-out infinite}
 #camGuia{position:absolute;display:none;align-items:center;justify-content:center;font-family:var(--sans);font-weight:700;letter-spacing:.3em;font-size:26px;color:rgba(246,230,200,.55);
   background:repeating-linear-gradient(135deg,#1b1210 0 22px,#150d0b 22px 44px);box-shadow:inset 0 0 0 2px rgba(255,140,60,.25)}
 #camGuia.on{display:flex}
@@ -397,12 +398,14 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     totalMs=Math.max(1,endTs-Date.now());
   }
   const NEAR=300000; let nearOn=false,desfOn=false;
+  const AUTO60=q.get('auto60')!=='0'; // último minuto: vai sozinho para a Conversa (&auto60=0 desliga e volta ao modo desfoque)
   function tickLoop(tok){
     if(tok!==loopTok)return;
     const left=endTs-Date.now();render(fmt(left));
     const near=left<=NEAR;
     const dOn=cfg.desf>0&&left<=cfg.desf*1000&&left>0;
-    if(dOn&&!desfOn){desfOn=true;stage.classList.add('desf');document.documentElement.style.background='transparent';document.body.style.background='transparent';$('#lbl').textContent='A LIVE JÁ VAI COMEÇAR';}
+    if(dOn&&!desfOn&&AUTO60){desfOn=true;if(!(window.__obs&&window.__obs.ir('conversa')))troca('conversa');}
+    else if(dOn&&!desfOn){desfOn=true;stage.classList.add('desf');document.documentElement.style.background='transparent';document.body.style.background='transparent';$('#lbl').textContent='A LIVE JÁ VAI COMEÇAR';}
     if(near&&!nearOn){nearOn=true;stage.classList.add('near');$('#tituloSpan').textContent=cfg.titulo;if(!firstTick)strike();}
     if(!near&&!nearOn){$('#tituloSpan').textContent=cfg.hora?('A LIVE COMEÇA ÀS '+cfg.hora):cfg.titulo;}
     firstTick=false;
@@ -714,6 +717,16 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     gu.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
     if(q.get('guia'))gu.classList.add('on');
     if(q.get('camnome'))$('#camNome').textContent=q.get('camnome').toUpperCase();
+    // placa: BIGODINHOS; no último minuto vira "FALTAM mm:ss" e, ao zerar, "AO VIVO"
+    const nomeEl=$('#camNome'),base=nomeEl.textContent;let ultimo='';
+    setInterval(()=>{
+      if(cfg.cena!=='conversa'||!endTs)return;
+      const left=endTs-Date.now();let t=base,urg=false;
+      if(left>0&&left<=cfg.desf*1000+2000){t='FALTAM '+fmt(left);urg=left<=10000;}
+      else if(left<=0&&left>-12000)t='AO VIVO';
+      if(t!==ultimo){ultimo=t;nomeEl.textContent=t;}
+      nomeEl.classList.toggle('urg',urg);
+    },200);
     let tok=0;const cx=AP.x+AP.w/2,cy=AP.y+AP.h/2;
     function furo(p){ // p 0..1: o buraco cresce do centro
       if(p>=1){sc.style.clipPath='path(evenodd,"M0 0H1920V1080H0Z M'+AP.x+' '+AP.y+'h'+AP.w+'v'+AP.h+'h'+(-AP.w)+'Z")';return;}
@@ -864,13 +877,16 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     const sha=async s=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
     function conn(){
       let ws;try{ws=new WebSocket(url);}catch(e){return setTimeout(conn,3000);}
+      window.__obs={ir:cena=>{if(!ws||ws.readyState!==1||!ok)return false;pend=cena;ws.send(JSON.stringify({op:6,d:{requestType:'GetSceneList',requestId:'lista'}}));return true;}};
+      let ok=false,pend='';
       const aplica=n=>{const c=qual(n);if(c)troca(c);};
       ws.onmessage=async ev=>{
         const m=JSON.parse(ev.data);
         if(m.op===0){const id={rpcVersion:1};const a=m.d.authentication;
           if(a&&senha){const sec=await sha(senha+a.salt);id.authentication=await sha(sec+a.challenge);}
           ws.send(JSON.stringify({op:1,d:id}));}
-        else if(m.op===2)ws.send(JSON.stringify({op:6,d:{requestType:'GetCurrentProgramScene',requestId:'cena'}}));
+        else if(m.op===7&&m.d.requestId==='lista'&&m.d.responseData){const sc=(m.d.responseData.scenes||[]).find(x=>qual(x.sceneName)===pend);if(sc)ws.send(JSON.stringify({op:6,d:{requestType:'SetCurrentProgramScene',requestId:'vai',requestData:{sceneName:sc.sceneName}}}));else troca(pend);}
+        else if(m.op===2){ok=true;ws.send(JSON.stringify({op:6,d:{requestType:'GetCurrentProgramScene',requestId:'cena'}}));}
         else if(m.op===7&&m.d.requestId==='cena'&&m.d.responseData)aplica(m.d.responseData.currentProgramSceneName||m.d.responseData.sceneName);
         else if(m.op===5&&m.d.eventType==='CurrentProgramSceneChanged')aplica(m.d.eventData.sceneName);
       };

@@ -19,7 +19,7 @@ starting (forja) · encerrando (porta, painel REDES) · conversa (estante, moldu
 5. Transição do OBS: Corte (0 ms) ou Desvanecer ~300 ms. Stream Deck: ação "Trocar de cena" normal.
 
 A senha fica só na URL local do OBS; não compartilhe o link com ela.
-Parâmetros: cena, tema=natal|nenhum, min, hora, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa, paco=animado, guia, camx, camy, camnome.
+Parâmetros: cena, tema=natal|nenhum, min, hora, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa, paco=animado, guia, camx, camy, camnome, auto60, desf.
 Testado só com OBS simulado; falta confirmar no OBS real.
 
 ## Cena Conversa (webcam)
@@ -29,6 +29,11 @@ Ajuste a webcam para 960×540 na posição X=480, Y=330 (ela só precisa cobrir 
 Ao entrar na cena, a câmera anda até a estante, a moldura acende e o buraco abre do centro para fora. Ao sair, tudo volta ao normal.
 Parâmetros: `&guia=1` mostra uma área de teste "SUA WEBCAM AQUI" (para alinhar; tirar depois), `&camx=` e `&camy=` deslocam a moldura em pixels, `&camnome=TEXTO` troca o texto da placa (padrão BIGODINHOS).
 Teste no navegador: `.../oficina/index.html?cena=conversa&guia=1`.
+
+## Último minuto da contagem (Starting → Conversa)
+Quando faltam 60 s (ou o valor de `&desf=`), a Oficina troca SOZINHA a cena do OBS para a Conversa (pede ao OBS pelo WebSocket; precisa de `&obs=4455&senha=...`). A webcam fica nítida na moldura e a placa vira "FALTAM 00:42" (pisca nos últimos 10 s); ao zerar mostra "AO VIVO" por alguns segundos e volta para BIGODINHOS.
+Sem conexão com o OBS, só a câmera da página anda (útil para testar no navegador). `&auto60=0` desliga: volta o modo antigo de desfoque com o relógio no centro, e a troca para a Conversa fica com você (Stream Deck).
+O contador só aparece se a página foi aberta na cena Starting com a contagem rodando (`min=` ou `hora=`).
 
 ## Cena Jogo (transição Conversa → Jogo)
 Na cena Jogo a Oficina fica **transparente** (só o jogo aparece) e a meia-lua continua sendo do widget META do StreamElements.
