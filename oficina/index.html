@@ -445,7 +445,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     const demo=q.has('demo');setNames(cfg.seg||(demo?'gustavo12_29':'—'),cfg.sub||(demo?'chzem':'—'));start(); } },250);
   /* ---------- Último seguidor/sub automático fora do StreamElements: ?se=SEU_JWT ---------- */
   (function(){
-    const tk=q.get('se');if(!tk)return;
+    const tk=q.get('se')||new URLSearchParams(location.hash.replace(/^#/,'')).get('se');if(!tk)return;
     const H={headers:{Authorization:'Bearer '+tk,Accept:'application/json'}};
     let ch=q.get('canalid')||'';
     async function ciclo(){
@@ -875,10 +875,19 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     function qual(nome){const n=(nome||'').toLowerCase();for(const [k,v] of mapa)if(n===k)return v;for(const [k,v] of KW)if(n.includes(k))return v;return null;}
     const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
     const sha=async s=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+    /* Desfoque da webcam no último minuto: liga/desliga filtros do OBS pelo WebSocket.
+       Padrão: fonte "WEBCAM LOGITECH", filtros "DESFOQUE A" e "DESFOQUE B". Troque com &blur=FONTE:FILTRO1,FILTRO2 ; &blur=0 desliga. */
+    const BL=q.has('blur')?q.get('blur'):'WEBCAM LOGITECH:DESFOQUE A,DESFOQUE B';
+    const bi=BL.lastIndexOf(':'),blSrc=bi>0?BL.slice(0,bi).trim():'',blFlt=bi>0?BL.slice(bi+1).split(',').map(x=>x.trim()).filter(Boolean):[];
+    let blAlvo=false,wsAtual=null,wsOk=false;
+    function blEnvia(){if(!blSrc||!wsAtual||wsAtual.readyState!==1||!wsOk)return;blFlt.forEach(f=>wsAtual.send(JSON.stringify({op:6,d:{requestType:'SetSourceFilterEnabled',requestId:'blur',requestData:{sourceName:blSrc,filterName:f,filterEnabled:blAlvo}}})));}
+    function blSet(on){if(on===blAlvo)return;blAlvo=on;blEnvia();}
+    setInterval(()=>{const left=endTs-Date.now();blSet(!!(desfOn&&left>0&&(cfg.cena==='conversa'||cfg.cena==='starting')));},200);
     function conn(){
       let ws;try{ws=new WebSocket(url);}catch(e){return setTimeout(conn,3000);}
       window.__obs={ir:cena=>{if(!ws||ws.readyState!==1||!ok)return false;pend=cena;ws.send(JSON.stringify({op:6,d:{requestType:'GetSceneList',requestId:'lista'}}));return true;}};
       let ok=false,pend='';
+      wsAtual=ws;wsOk=false;
       const aplica=n=>{const c=qual(n);if(c)troca(c);};
       ws.onmessage=async ev=>{
         const m=JSON.parse(ev.data);
@@ -886,11 +895,11 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
           if(a&&senha){const sec=await sha(senha+a.salt);id.authentication=await sha(sec+a.challenge);}
           ws.send(JSON.stringify({op:1,d:id}));}
         else if(m.op===7&&m.d.requestId==='lista'&&m.d.responseData){const sc=(m.d.responseData.scenes||[]).find(x=>qual(x.sceneName)===pend);if(sc)ws.send(JSON.stringify({op:6,d:{requestType:'SetCurrentProgramScene',requestId:'vai',requestData:{sceneName:sc.sceneName}}}));else troca(pend);}
-        else if(m.op===2){ok=true;ws.send(JSON.stringify({op:6,d:{requestType:'GetCurrentProgramScene',requestId:'cena'}}));}
+        else if(m.op===2){ok=true;wsOk=true;blEnvia();ws.send(JSON.stringify({op:6,d:{requestType:'GetCurrentProgramScene',requestId:'cena'}}));}
         else if(m.op===7&&m.d.requestId==='cena'&&m.d.responseData)aplica(m.d.responseData.currentProgramSceneName||m.d.responseData.sceneName);
         else if(m.op===5&&m.d.eventType==='CurrentProgramSceneChanged')aplica(m.d.eventData.sceneName);
       };
-      ws.onclose=()=>setTimeout(conn,3000);ws.onerror=()=>{try{ws.close();}catch(e){}};
+      ws.onclose=()=>{wsOk=false;setTimeout(conn,3000);};ws.onerror=()=>{try{ws.close();}catch(e){}};
     }
     conn();
   })();

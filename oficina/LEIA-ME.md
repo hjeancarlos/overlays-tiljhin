@@ -53,3 +53,15 @@ A caminhada, sentar, deitar e sair vieram de clipes de IA (04/12/2026); a ideia 
 
 ## Último seguidor / sub automático (fora do StreamElements)
 `&se=SEU_JWT` — a página consulta a API do StreamElements a cada 20 s (follower-latest / subscriber-latest, Twitch e YouTube). O JWT fica só na URL da fonte no OBS; não compartilhe nem mostre na tela. Sem `se=`, mostra "—" (ou `seg=`/`sub=` digitados).
+
+## Desfoque da webcam no último minuto (Conversa)
+
+O OBS não tem filtro de desfoque nativo. Instale o plugin gratuito **Composite Blur** (obs-composite-blur) e, na fonte `WEBCAM LOGITECH`, adicione o filtro de desfoque **desligado**, com o nome `DESFOQUE A`.
+A página liga o filtro quando começa o "FALTAM" (últimos `desf` segundos) e desliga ao zerar ("AO VIVO"), pelo WebSocket. Reaplica a cada reconexão.
+
+- Padrão: `&blur=WEBCAM LOGITECH:DESFOQUE A,DESFOQUE B` (fonte:filtro1,filtro2). Filtro que não existir é ignorado.
+- `&blur=0` desliga o recurso.
+
+## Token do StreamElements pelo hash
+
+Além de `&se=JWT`, a página aceita `#se=JWT` no fim da URL. O que vem depois do `#` não é enviado ao servidor do GitHub Pages, só fica no OBS.
