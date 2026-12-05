@@ -49,8 +49,8 @@ Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s acontece uma coisa n
 Como refazer: as imagens editadas pelo GPT (1672x941, a partir de BASE + GUIA da cena) são coladas por cima do panorama com borda suave; o script de montagem fica na máquina de trabalho, não no repositório.
 
 ## Cena BRB (ir ao banheiro / beber água)
-Webcam menor (600x337) à esquerda, desfocada pelo OBS (mesmos filtros DESFOQUE A/B do último minuto, ligam sozinhos ao entrar na cena), placa **JÁ VOLTO**, legenda e contador "FORA HÁ mm:ss". À direita há um painel "CHAT" (500x420 em x=1330, y=120): ponha ali a fonte do chat do OBS. A página desenha por baixo, então webcam e chat do OBS ficam por cima.
-Parâmetros: `&brbnome=` (texto da placa), `&brbtxt=` (legenda, ex. BEBENDO ÁGUA), `&brbtimer=0` (esconde o contador), `&brbx=` `&brby=` (deslocam a webcam, px). O logo some nesta cena.
+Webcam menor (600x337) à esquerda, desfocada pelo OBS (mesmos filtros DESFOQUE A/B do último minuto, ligam sozinhos ao entrar na cena), placa **JÁ VOLTO**, legenda e contador "FORA HÁ mm:ss". À direita fica a placa do CHAT (a mesma da tela inicial, com correntes), que mostra o chat da Twitch pela própria página, então não precisa de fonte de chat no OBS (`&semchat` desliga).
+Parâmetros: `&brbnome=` (texto da placa), `&brbtxt=` (legenda, ex. BEBENDO ÁGUA, mostrada num quadro destacado com o contador), `&brbtimer=0` (esconde o contador), `&brbx=` `&brby=` (deslocam a webcam, px). O logo some nesta cena.
 
 ## Paçoca
 Padrão: parado no canto da forja (canvas com respiração e piscada), como na tela original.

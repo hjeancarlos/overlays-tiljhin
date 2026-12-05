@@ -115,7 +115,7 @@ img{display:block;user-select:none;-webkit-user-drag:none}
 
 
 /* ---------- chat próprio ---------- */
-#chatList{position:absolute;left:5.2%;right:5.2%;top:3.5%;bottom:3%;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;overflow:hidden;
+#chatList,.chatL{position:absolute;left:5.2%;right:5.2%;top:3.5%;bottom:3%;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;overflow:hidden;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%)}
 .msg{position:relative;padding:8px 10px 9px 14px;border-radius:3px;font-family:var(--sans);font-weight:500;font-size:16px;line-height:1.28;color:var(--creme);word-break:break-word;
   background:linear-gradient(90deg,rgba(74,34,22,.62),rgba(30,16,12,.35) 70%,transparent);box-shadow:inset 0 -1px 0 rgba(255,140,60,.10);text-shadow:0 1px 2px rgba(0,0,0,.9);animation:msgIn .55s var(--ease) both}
@@ -258,14 +258,18 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
 #camPl>img{width:100%;height:100%}
 #camPl .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;letter-spacing:.34em;font-size:30px;color:var(--ambar);text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(255,122,26,.4);padding-left:.34em;white-space:nowrap}
 #camPl .txt.urg{animation:finalPulse 1s ease-in-out infinite}
-#camSub{position:absolute;width:520px;text-align:center;font-family:var(--font);color:var(--creme);text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 12px rgba(255,122,26,.35)}
-#camSub b{display:block;font-size:24px;font-weight:700;letter-spacing:.32em;padding-left:.32em;color:var(--ambar)}
-#camSub i{display:block;margin-top:8px;font-style:normal;font-size:19px;font-weight:600;letter-spacing:.22em;padding-left:.22em;opacity:.8;font-variant-numeric:tabular-nums}
-#brbChat{position:absolute;left:1330px;top:120px;width:500px;height:420px;border-radius:8px;background:linear-gradient(180deg,rgba(14,9,7,.62),rgba(8,5,4,.74));box-shadow:inset 0 0 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,140,60,.22),0 10px 24px rgba(0,0,0,.55)}
-#brbChat:before{content:"CHAT";position:absolute;left:16px;top:-12px;padding:2px 12px 2px calc(12px + .3em);font:700 13px var(--font);letter-spacing:.3em;color:var(--ambar);background:#1a0f0a;border:1px solid rgba(255,140,60,.35);border-radius:3px}
+#camSub{position:absolute;width:520px;box-sizing:border-box;padding:12px 10px 13px;text-align:center;font-family:var(--font);border-radius:6px;background:linear-gradient(180deg,rgba(26,14,9,.82),rgba(12,7,5,.88));box-shadow:inset 0 0 0 1px rgba(255,150,60,.38),0 10px 22px rgba(0,0,0,.6)}
+#camSub b{display:block;font-size:34px;font-weight:700;letter-spacing:.3em;padding-left:.3em;color:#ffd27a;text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 20px rgba(255,140,40,.75)}
+#camSub i{display:block;margin-top:8px;font-style:normal;font-size:28px;font-weight:700;letter-spacing:.2em;padding-left:.2em;color:#fff1d2;text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 14px rgba(255,160,60,.5);font-variant-numeric:tabular-nums}
+#camSub i:empty{display:none}
+#chatB{width:440px;height:716px;transform-origin:0 0;transform:scale(.72)}
+#chatB .cp{left:9.3%;right:8.6%;top:6.4%;bottom:7.2%;border-radius:6px;background:linear-gradient(180deg,rgba(14,9,7,.86),rgba(8,5,4,.92));box-shadow:inset 0 0 40px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,140,60,.08)}
+#chatB .cm{left:50%;top:50%;width:250px;transform:translate(-50%,-50%);opacity:.075;filter:sepia(1) saturate(2) brightness(1.1)}
+#chatB .ch{left:10px;top:-34px;width:420px;height:66px;z-index:3}
+#chatB .msg{font-size:21px}
 #logo,#logoGlow{transition:opacity .6s ease}
 body[data-cena=brb] #logo,body[data-cena=brb] #logoGlow{opacity:0!important}
-#vCam:not([data-m=brb]) #camSub,#vCam:not([data-m=brb]) #brbChat{display:none}
+#vCam:not([data-m=brb]) #camSub{display:none}
 #camGuia{position:absolute;display:none;align-items:center;justify-content:center;font-family:var(--sans);font-weight:700;letter-spacing:.3em;font-size:26px;color:rgba(246,230,200,.55);
   background:repeating-linear-gradient(135deg,#1b1210 0 22px,#150d0b 22px 44px);box-shadow:inset 0 0 0 2px rgba(255,140,60,.25)}
 #camGuia.on{display:flex}
@@ -301,6 +305,20 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
           <div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:7s"></div>
           <div class="head-txt">REDES</div>
         </div>
+      </div>
+    </div>
+
+    <!-- BRB: placa do chat (mesmo desenho da tela inicial), pendurada sobre a bancada -->
+    <div id="chatB" class="plate" style="left:5690px;top:84px">
+      <img class="chain" src="assets/corrente-a.webp" style="left:56px;top:-198px;--sw:6.2s;--sd:-2s">
+      <img class="chain" src="assets/corrente-a.webp" style="left:352px;top:-198px;--sw:6.2s;--sd:-4.1s">
+      <div class="cp abs"><img class="cm abs" src="assets/monograma.webp" alt=""><div id="chatListB" class="chatL"></div></div>
+      <img src="assets/moldura.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%">
+      <div class="shine" style="--m:url(assets/moldura.webp);--sd:5s"></div>
+      <div class="plate ch" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,.7))">
+        <img src="assets/placa-titulo.webp" alt="">
+        <div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:7s"></div>
+        <div class="head-txt">CHAT</div>
       </div>
     </div>
 
@@ -378,7 +396,6 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
   <div id="camTint"></div>
   <div id="camBig"><small>AO VIVO EM</small><b id="camBigN">01:00</b></div>
   <div id="camGuia">SUA WEBCAM AQUI · 960 × 540</div>
-  <div id="brbChat"></div>
   <div id="camFr" class="plate"><img src="assets/moldura-cam.webp" alt=""><div class="shine" style="--m:url(assets/moldura-cam.webp);--sd:4s"></div></div>
   <div id="camPl" class="plate"><img src="assets/placa-titulo.webp" alt=""><div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:6s"></div><div class="txt" id="camNome">BIGODINHOS</div></div>
   <div id="camSub"><b id="camSubT"></b><i id="camSubR"></i></div>
@@ -542,7 +559,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
 
   /* ---------- Chat da Twitch (leitura anônima, sem login) + ponte p/ outras plataformas ---------- */
   (function(){
-    const list=$('#chatList');const MAX=14;
+    const lists=[$('#chatList'),$('#chatListB')].filter(Boolean);const MAX=14;
     const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     function add(o){ // o:{nick,msg,emotes:[{id,a,b}],sub,mod,vip,bc}
       let html='',t=o.msg||'';
@@ -553,8 +570,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
       const el=document.createElement('div');el.className='msg';
       let bd='';if(o.bc)bd+='<img class="bd" src="assets/monograma.webp" alt="">';if(o.mod)bd+='<img class="bd" src="assets/gema.webp" alt="">';if(o.sub)bd+='<img class="bd" src="assets/bigode-ferro.webp" alt="">';
       el.innerHTML=bd+'<span class="nk">'+esc(o.nick||'')+'</span>'+html;
-      list.appendChild(el);
-      while(list.children.length>MAX){const f=list.firstChild;list.removeChild(f);}
+      lists.forEach((l,k)=>{l.appendChild(k?el.cloneNode(true):el);while(l.children.length>MAX)l.removeChild(l.firstChild);});
     }
     window.addEventListener('message',e=>{const d=e.data;if(d&&d.chat)add(d.chat);});
     window.__chat=add;
