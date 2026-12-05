@@ -45,7 +45,7 @@ No OBS: use a MESMA fonte Navegador da Oficina nas cenas Starting, Conversa e Jo
 
 ## Ambiente completo (opt-in: `&ambiente=1`)
 Panorama novo (`assets/panorama-amb.webp`): o panorama base com duas cenas editadas pelo GPT em perspectiva correta (tapete vermelho no chão da Conversa; bancada comprida com caneca, pano e pilar de madeira no BRB), barris e tochas com luz que treme. Sem `&ambiente=1` tudo continua como antes.
-Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s acontece uma coisa na porta: olhos (gelo, âmbar, brasa) que piscam, pegadas na neve ou uma cena da porta feita pelo GPT que aparece com fade (garras na madeira, Barão do Véu no vão, corvo na folha da porta, mão agarrando a porta). `&terror=0` desliga; `&terror=tudo` mostra todas juntas (para ajustar posição).
+Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s acontece uma coisa na porta: olhos (gelo, âmbar, brasa) que piscam, pegadas na neve ou uma cena da porta feita pelo GPT que aparece com fade (garras na madeira, Barão do Véu no vão, mão agarrando a porta). `&terror=0` desliga; `&terror=tudo` mostra todas juntas (para ajustar posição).
 Como refazer: as imagens editadas pelo GPT (1672x941, a partir de BASE + GUIA da cena) são coladas por cima do panorama com borda suave; o script de montagem fica na máquina de trabalho, não no repositório.
 
 ## Cena BRB (ir ao banheiro / beber água)
