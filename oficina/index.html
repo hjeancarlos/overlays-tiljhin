@@ -408,7 +408,22 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     setNames(d['follower-latest']&&d['follower-latest'].name,d['subscriber-latest']&&d['subscriber-latest'].name);
   });
   setTimeout(function(){ if(!seMode){ // OBS direto / demo
-    setNames(cfg.seg||'gustavo12_29',cfg.sub||'chzem');start(); } },250);
+    const demo=q.has('demo');setNames(cfg.seg||(demo?'gustavo12_29':'—'),cfg.sub||(demo?'chzem':'—'));start(); } },250);
+  /* ---------- Último seguidor/sub automático fora do StreamElements: ?se=SEU_JWT ---------- */
+  (function(){
+    const tk=q.get('se');if(!tk)return;
+    const H={headers:{Authorization:'Bearer '+tk,Accept:'application/json'}};
+    let ch=q.get('canalid')||'';
+    async function ciclo(){
+      try{
+        if(!ch){const r=await fetch('https://api.streamelements.com/kappa/v2/channels/me',H);ch=(await r.json())._id;}
+        const r=await fetch('https://api.streamelements.com/kappa/v2/sessions/'+ch,H);const j=await r.json();const d=j.data||j;
+        setNames(d['follower-latest']&&d['follower-latest'].name,d['subscriber-latest']&&d['subscriber-latest'].name);
+      }catch(e){console.warn('StreamElements:',e);}
+      setTimeout(ciclo,20000);
+    }
+    ciclo();
+  })();
 
 
 

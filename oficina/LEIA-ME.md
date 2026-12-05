@@ -24,3 +24,6 @@ Testado só com OBS simulado; falta confirmar no OBS real.
 
 ## Paçoca
 Fica parado no canto da forja (Starting), como na tela original. Ideia de Paçoca andando/vídeo foi testada (poses e vídeo Kling) e descartada em 04/12/2026.
+
+## Último seguidor / sub automático (fora do StreamElements)
+`&se=SEU_JWT` — a página consulta a API do StreamElements a cada 20 s (follower-latest / subscriber-latest, Twitch e YouTube). O JWT fica só na URL da fonte no OBS; não compartilhe nem mostre na tela. Sem `se=`, mostra "—" (ou `seg=`/`sub=` digitados).
