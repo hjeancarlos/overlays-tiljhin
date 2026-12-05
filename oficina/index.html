@@ -227,6 +227,20 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
 
 @keyframes rdGlow{0%,20%,100%{filter:none}8%{filter:brightness(1.8) saturate(1.25)}}
 
+/* ---------- cena Conversa: moldura da webcam (buraco no cenário, webcam do OBS aparece por baixo) ---------- */
+html.camera,html.camera body,html.camera #stage{background:transparent!important}
+#vCam{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:6;opacity:0;transition:opacity .6s ease}
+#vCam.on{opacity:1}
+#camGlow{position:absolute;border-radius:4px;box-shadow:0 0 70px 14px rgba(255,110,30,.42),0 0 18px 2px rgba(255,150,60,.35);animation:glowPulse 4.5s ease-in-out infinite}
+#camFr{position:absolute;filter:drop-shadow(0 14px 18px rgba(0,0,0,.7))}
+#camFr>img{width:100%;height:100%}
+#camPl{position:absolute;width:520px;height:85px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.7))}
+#camPl>img{width:100%;height:100%}
+#camPl .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;letter-spacing:.34em;font-size:30px;color:var(--ambar);text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(255,122,26,.4);padding-left:.34em;white-space:nowrap}
+#camGuia{position:absolute;display:none;align-items:center;justify-content:center;font-family:var(--sans);font-weight:700;letter-spacing:.3em;font-size:26px;color:rgba(246,230,200,.55);
+  background:repeating-linear-gradient(135deg,#1b1210 0 22px,#150d0b 22px 44px);box-shadow:inset 0 0 0 2px rgba(255,140,60,.25)}
+#camGuia.on{display:flex}
+
 </style>
 </head>
 <body>
@@ -322,6 +336,12 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
   </div>
   <div id="vig" class="abs"></div>
   <div id="grain" class="abs"></div>
+</div>
+<div id="vCam">
+  <div id="camGlow"></div>
+  <div id="camGuia">SUA WEBCAM AQUI · 960 × 540</div>
+  <div id="camFr" class="plate"><img src="assets/moldura-cam.webp" alt=""><div class="shine" style="--m:url(assets/moldura-cam.webp);--sd:4s"></div></div>
+  <div id="camPl" class="plate"><img src="assets/placa-titulo.webp" alt=""><div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:6s"></div><div class="txt" id="camNome">BIGODINHOS</div></div>
 </div>
 <div id="frost"></div>
 <div id="comecamos" class="abs"><span id="lbl">FALTAM</span></div>
@@ -673,14 +693,50 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     const R=[['TWITCH','@tiljhin'],['YOUTUBE','@tiljhin'],['KICK','@tiljhin'],['TIKTOK','@tiljhin'],['INSTAGRAM','@tiljhin'],['X / TWITTER','@TTVTilJhin']];
     if(!$('#redes').children.length)$('#redes').innerHTML=R.map((r,i)=>'<div class="rd" style="--i:'+i+'"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('');
   }
+
+  /* ---------- Conversa: moldura da webcam ---------- */
+  const Cam=(function(){
+    // abertura (onde a webcam aparece), em px da tela 1920x1080. &camx= / &camy= deslocam (px).
+    const AP={x:480+(parseFloat(q.get('camx'))||0),y:330+(parseFloat(q.get('camy'))||0),w:960,h:540};
+    const vc=$('#vCam'),fr=$('#camFr'),gl=$('#camGlow'),pl=$('#camPl'),gu=$('#camGuia'),sc=$('#scene');
+    if(!vc||!sc)return{abre(){},fecha(){}};
+    // moldura: 1055x667 com a abertura em (46.5, 60.1)
+    fr.style.cssText='left:'+(AP.x-46.5)+'px;top:'+(AP.y-60.1)+'px;width:1055px;height:667px';
+    gl.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
+    pl.style.cssText='left:'+(AP.x+AP.w/2-260)+'px;top:'+(AP.y+AP.h+66)+'px';
+    gu.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
+    if(q.get('guia'))gu.classList.add('on');
+    if(q.get('camnome'))$('#camNome').textContent=q.get('camnome').toUpperCase();
+    let tok=0;const cx=AP.x+AP.w/2,cy=AP.y+AP.h/2;
+    function furo(p){ // p 0..1: o buraco cresce do centro
+      if(p>=1){sc.style.clipPath='path(evenodd,"M0 0H1920V1080H0Z M'+AP.x+' '+AP.y+'h'+AP.w+'v'+AP.h+'h'+(-AP.w)+'Z")';return;}
+      const w=AP.w*p,h=AP.h*p;
+      sc.style.clipPath='path(evenodd,"M0 0H1920V1080H0Z M'+(cx-w/2)+' '+(cy-h/2)+'h'+w+'v'+h+'h'+(-w)+'Z")';
+    }
+    function fecha(){tok++;vc.classList.remove('on');sc.style.clipPath='';document.documentElement.classList.remove('camera');}
+    async function abre(){
+      const my=++tok;
+      document.documentElement.classList.add('camera');
+      vc.classList.add('on');
+      await new Promise(r=>setTimeout(r,650));
+      if(my!==tok)return;
+      const t0=performance.now(),D=900;
+      await new Promise(res=>{(function f(n){if(my!==tok)return res();const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);furo(e);if(p<1)requestAnimationFrame(f);else res();})(t0);});
+    }
+    return{abre,fecha,AP};
+  })();
   const CENAS=['starting','encerrando','brb','conversa','jogo'];
   function entrarCena(c,semCam,forca){
     if(CENAS.indexOf(c)<0||(c===cfg.cena&&!forca))return;
     cfg.cena=c;document.body.dataset.cena=c;stopTexto();
     if(c==='starting')iniciaStarting();else if(c==='encerrando')iniciaTexto();else{loopTok++;limpaModos();}
-    let dur=0;if(!semCam&&window.__camera)dur=window.__camera.ir(window.__camera.MAP[c])||0;return dur;
+    let dur=0;if(!semCam&&window.__camera)dur=window.__camera.ir(window.__camera.MAP[c])||0;
+    if(c==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},dur);else Cam.fecha();
+    return dur;
   }
   addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)troca(String(d.cena).toLowerCase());});
+
+  addEventListener('oficina-ready',()=>{if(cfg.cena==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},400);},{once:true});
 
   /* ---------- Paçoca: um só, passa por todas as cenas ---------- */
   const Paco=(function(){
@@ -789,7 +845,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
     conn();
   })();
 
-  window.__starting={strike,setNames,cfg,entrarCena,Paco};
+  window.__starting={strike,setNames,cfg,entrarCena,Paco,Cam};
 })();
 </script>
 </body>

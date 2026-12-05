@@ -7,7 +7,7 @@ URL: https://hjeancarlos.github.io/overlays-tiljhin/oficina/index.html
 Simulador: .../oficina/ao-vivo.html
 
 ## Cenas
-starting (forja) · encerrando (porta, painel REDES) · brb (bancada) · conversa e jogo (estante). BRB, conversa e jogo ainda sem interface própria.
+starting (forja) · encerrando (porta, painel REDES) · conversa (estante, moldura da webcam) · brb (bancada) e jogo (estante). BRB e jogo ainda sem interface própria.
 
 ## Configurar no OBS (uma vez)
 1. OBS > Ferramentas > Configurações do servidor WebSocket: ativar, porta 4455, ativar autenticação e definir senha.
@@ -19,8 +19,16 @@ starting (forja) · encerrando (porta, painel REDES) · brb (bancada) · convers
 5. Transição do OBS: Corte (0 ms) ou Desvanecer ~300 ms. Stream Deck: ação "Trocar de cena" normal.
 
 A senha fica só na URL local do OBS; não compartilhe o link com ela.
-Parâmetros: cena, tema=natal|nenhum, min, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa.
+Parâmetros: cena, tema=natal|nenhum, min, hora, seg, sub, prox, proxlbl, titulo (frases separadas por |), vista, obs, senha, mapa, paco=animado, guia, camx, camy, camnome.
 Testado só com OBS simulado; falta confirmar no OBS real.
+
+## Cena Conversa (webcam)
+A estante ganhou uma moldura de ferro e brasa com **buraco transparente** de 960×540 no centro e a placa BIGODINHOS embaixo. A webcam do OBS aparece por baixo desse buraco.
+Na cena Conversa do OBS, a ordem das fontes (de baixo para cima) é: 1) sua webcam, 2) a fonte Navegador da Oficina (a mesma das outras cenas). Nada de máscara/crop na webcam.
+Ajuste a webcam para 960×540 na posição X=480, Y=330 (ela só precisa cobrir o buraco; sobrar um pouco por baixo da moldura é normal).
+Ao entrar na cena, a câmera anda até a estante, a moldura acende e o buraco abre do centro para fora. Ao sair, tudo volta ao normal.
+Parâmetros: `&guia=1` mostra uma área de teste "SUA WEBCAM AQUI" (para alinhar; tirar depois), `&camx=` e `&camy=` deslocam a moldura em pixels, `&camnome=TEXTO` troca o texto da placa (padrão BIGODINHOS).
+Teste no navegador: `.../oficina/index.html?cena=conversa&guia=1`.
 
 ## Paçoca
 Padrão: parado no canto da forja (canvas com respiração e piscada), como na tela original.
