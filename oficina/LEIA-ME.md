@@ -33,6 +33,9 @@ Teste no navegador: `.../oficina/index.html?cena=conversa&guia=1`.
 ## Último minuto da contagem (Starting → Conversa)
 Quando faltam 60 s (ou o valor de `&desf=`), a Oficina troca SOZINHA a cena do OBS para a Conversa (pede ao OBS pelo WebSocket; precisa de `&obs=4455&senha=...`). A webcam fica nítida na moldura e a placa vira "FALTAM 00:42" (pisca nos últimos 10 s); ao zerar mostra "AO VIVO" por alguns segundos e volta para BIGODINHOS.
 Sem conexão com o OBS, só a câmera da página anda (útil para testar no navegador). `&auto60=0` desliga: volta o modo antigo de desfoque com o relógio no centro, e a troca para a Conversa fica com você (Stream Deck).
+### Mudar a hora sem mexer na URL
+Passe o mouse no **canto superior esquerdo** da página (no OBS: botão direito na fonte Navegador > **Interagir**). Aparece um mini painel: "Começa às (HH:MM)" ou "Faltam (minutos)" > **Aplicar**. O contador reinicia na hora e o valor fica salvo no navegador da fonte (sobrevive a recarregar). **Padrão** apaga o valor salvo. Se a URL tiver `min=` ou `hora=`, ela manda e o painel salvo é ignorado.
+
 O contador só aparece se a página foi aberta na cena Starting com a contagem rodando (`min=` ou `hora=`).
 
 ## Cena Jogo (transição Conversa → Jogo)

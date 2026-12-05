@@ -229,6 +229,14 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
 
 /* ---------- cena Conversa: moldura da webcam (buraco no cenário, webcam do OBS aparece por baixo) ---------- */
 html.camera,html.camera body,html.camera #stage{background:transparent!important}
+#tmpPn{position:fixed;left:0;top:0;width:260px;height:150px;z-index:99999;opacity:0;transition:opacity .2s;font:600 13px/1.3 system-ui,sans-serif;color:#ffe9c4;pointer-events:auto}
+#tmpPn:hover,#tmpPn:focus-within{opacity:1}
+#tmpPn .bx{margin:8px;padding:10px 12px;background:rgba(24,12,6,.94);border:2px solid #d98a2b;border-radius:10px;box-shadow:0 6px 18px #000a}
+#tmpPn label{display:block;margin:4px 0 2px;font-size:11px;letter-spacing:.08em;color:#f0b35a}
+#tmpPn input{width:100%;box-sizing:border-box;padding:5px 7px;border-radius:6px;border:1px solid #7a4a1c;background:#0d0603;color:#fff;font:600 15px system-ui}
+#tmpPn .bt{display:flex;gap:6px;margin-top:8px}
+#tmpPn button{flex:1;padding:6px 4px;border:0;border-radius:6px;font:700 12px system-ui;cursor:pointer;background:#d98a2b;color:#2a1405}
+#tmpPn button.g{background:#3a2412;color:#ffe9c4}
 #vCam{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;z-index:6;opacity:0;transition:opacity .6s ease}
 #vCam.on{opacity:1}
 #camGlow{position:absolute;border-radius:4px;box-shadow:0 0 70px 14px rgba(255,110,30,.42),0 0 18px 2px rgba(255,150,60,.35);animation:glowPulse 4.5s ease-in-out infinite}
@@ -360,6 +368,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
   <div id="camFr" class="plate"><img src="assets/moldura-cam.webp" alt=""><div class="shine" style="--m:url(assets/moldura-cam.webp);--sd:4s"></div></div>
   <div id="camPl" class="plate"><img src="assets/placa-titulo.webp" alt=""><div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:6s"></div><div class="txt" id="camNome">BIGODINHOS</div></div>
 </div>
+<div id="tmpPn"><div class="bx"><label>COMEÇA ÀS (HH:MM)</label><input id="tmpH" placeholder="17:00" maxlength="5"><label>OU FALTAM (MINUTOS)</label><input id="tmpM" placeholder="5" inputmode="decimal"><div class="bt"><button id="tmpOk">APLICAR</button><button id="tmpX" class="g">PADRÃO</button></div></div></div>
 <div id="frost"></div>
 <div id="comecamos" class="abs"><span id="lbl">FALTAM</span></div>
 <div id="timer" class="plate">
@@ -428,6 +437,20 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
   }
   function start(){ if(started)return;started=true;entrarCena(cfg.cena,true,true);if(window.__paco)window.__paco.chega(cfg.cena,1200); }
 
+
+
+  /* ---------- painel escondido: muda hora/minutos sem mexer na URL (passe o mouse no canto superior esquerdo; no OBS: botão direito na fonte > Interagir) ---------- */
+  (function(){
+    try{const t=JSON.parse(localStorage.getItem('oficina_tempo')||'null');if(t&&!q.has('min')&&!q.has('hora')){if(t.hora)cfg.hora=t.hora;else if(t.min)cfg.minutos=t.min;}}catch(e){}
+    const H=$('#tmpH'),M=$('#tmpM');
+    $('#tmpOk').onclick=function(){
+      const h=H.value.trim(),m=parseFloat(M.value.replace(',','.'));
+      if(/^\d{1,2}:\d{2}$/.test(h)){cfg.hora=h;}else if(m>0){cfg.hora='';cfg.minutos=m;}else return;
+      try{localStorage.setItem('oficina_tempo',JSON.stringify({hora:cfg.hora,min:cfg.minutos}));}catch(e){}
+      if(cfg.cena==='starting'&&started)iniciaStarting();
+    };
+    $('#tmpX').onclick=function(){try{localStorage.removeItem('oficina_tempo');}catch(e){}location.reload();};
+  })();
 
   /* ---------- ponte p/ widget do StreamElements (iframe): postMessage ---------- */
   addEventListener('message',function(e){
