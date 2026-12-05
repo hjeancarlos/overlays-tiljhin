@@ -59,7 +59,7 @@ A caminhada, sentar, deitar e sair vieram de clipes de IA (04/12/2026); a ideia 
 O OBS não tem filtro de desfoque nativo. Instale o plugin gratuito **Composite Blur** (obs-composite-blur) e, na fonte `WEBCAM LOGITECH`, adicione o filtro de desfoque **desligado**, com o nome `DESFOQUE A`.
 A página liga o filtro quando começa o "FALTAM" (últimos `desf` segundos) e desliga ao zerar ("AO VIVO"), pelo WebSocket. Reaplica a cada reconexão.
 
-- Padrão: `&blur=CAMERA:DESFOQUE A,DESFOQUE B` (a fonte pode ser só parte do nome, cena ou entrada) (fonte:filtro1,filtro2). Filtro que não existir é ignorado.
+- Padrão: `&blur=Webcam Logitech Brio|Mídia:DESFOQUE A,DESFOQUE B` (várias fontes separadas por `|`; basta parte do nome) (fonte:filtro1,filtro2). Filtro que não existir é ignorado.
 - `&blur=0` desliga o recurso.
 
 ## Token do StreamElements pelo hash

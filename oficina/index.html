@@ -891,12 +891,12 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     const sha=async s=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
     /* Desfoque da webcam no último minuto: liga/desliga filtros do OBS pelo WebSocket.
        Padrão: fonte "WEBCAM LOGITECH", filtros "DESFOQUE A" e "DESFOQUE B". Troque com &blur=FONTE:FILTRO1,FILTRO2 ; &blur=0 desliga. */
-    const BL=q.has('blur')?q.get('blur'):'CAMERA:DESFOQUE A,DESFOQUE B';
-    const bi=BL.lastIndexOf(':'),blSrc=bi>0?BL.slice(0,bi).trim():'',blFlt=bi>0?BL.slice(bi+1).split(',').map(x=>x.trim()).filter(Boolean):[];
-    let blAlvo=false,wsAtual=null,wsOk=false,blRes='',blCena=[],blIn=[];
+    const BL=q.has('blur')?q.get('blur'):'Webcam Logitech Brio|Mídia:DESFOQUE A,DESFOQUE B';
+    const bi=BL.lastIndexOf(':'),blSrc=bi>0?BL.slice(0,bi).trim():'',blAlvos=blSrc.split('|').map(x=>x.trim()).filter(Boolean),blFlt=bi>0?BL.slice(bi+1).split(',').map(x=>x.trim()).filter(Boolean):[];
+    let blAlvo=false,wsAtual=null,wsOk=false,blRes=[],blCena=[],blIn=[];
     // o nome da fonte não precisa ser exato: vale o que bater primeiro (cena antes de entrada), ignorando maiúsculas e emojis
-    function blResolve(){const t=blSrc.toLowerCase();const todos=blCena.concat(blIn);blRes=todos.find(n=>n===blSrc)||todos.find(n=>n.toLowerCase()===t)||todos.find(n=>n.toLowerCase().includes(t))||blSrc;}
-    function blEnvia(){if(!blSrc||!wsAtual||wsAtual.readyState!==1||!wsOk)return;blFlt.forEach(f=>wsAtual.send(JSON.stringify({op:6,d:{requestType:'SetSourceFilterEnabled',requestId:'blur',requestData:{sourceName:blRes||blSrc,filterName:f,filterEnabled:blAlvo}}})));}
+    function blResolve(){const todos=blCena.concat(blIn);blRes=blAlvos.map(a=>{const t=a.toLowerCase();return todos.find(n=>n===a)||todos.find(n=>n.toLowerCase()===t)||todos.find(n=>n.toLowerCase().includes(t))||a;});}
+    function blEnvia(){if(!blSrc||!wsAtual||wsAtual.readyState!==1||!wsOk)return;(blRes.length?blRes:blAlvos).forEach(src=>blFlt.forEach(f=>wsAtual.send(JSON.stringify({op:6,d:{requestType:'SetSourceFilterEnabled',requestId:'blur',requestData:{sourceName:src,filterName:f,filterEnabled:blAlvo}}}))));}
     function blSet(on){if(on===blAlvo)return;blAlvo=on;blEnvia();}
     setInterval(()=>{const left=endTs-Date.now();blSet(!!(desfOn&&left>0&&(cfg.cena==='conversa'||cfg.cena==='starting')));},200);
     function conn(){
