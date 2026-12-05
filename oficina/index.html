@@ -883,7 +883,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
 
   /* ---------- Câmera: a oficina é uma só; cada cena olha para um canto ---------- */
   (function(){
-    const X={porta:0,estante:2400,bancada:4900,forja:6420};
+    const X={porta:0,estante:2400,bancada:4380,forja:6420};
     const MAP={starting:'forja',encerrando:'porta',brb:'bancada',conversa:'estante',jogo:'estante'};
     const dest=(q.get('vista')&&X[q.get('vista')]!==undefined)?q.get('vista'):(MAP[cfg.cena]||'forja');
     let last='';try{last=localStorage.getItem('oficina_vista')||'';}catch(e){}
