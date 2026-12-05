@@ -49,7 +49,7 @@ Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s acontece uma coisa n
 Como refazer: as imagens editadas pelo GPT (1672x941, a partir de BASE + GUIA da cena) são coladas por cima do panorama com borda suave; o script de montagem fica na máquina de trabalho, não no repositório.
 
 ## Cena BRB (ir ao banheiro / beber água)
-Webcam menor (600x337) à esquerda, desfocada pelo OBS (mesmos filtros DESFOQUE A/B do último minuto, ligam sozinhos ao entrar na cena), placa **JÁ VOLTO**, legenda e contador "FORA HÁ mm:ss". À direita fica a placa do CHAT (a mesma da tela inicial, com correntes), que mostra o chat da Twitch pela própria página, então não precisa de fonte de chat no OBS (`&semchat` desliga).
+Webcam menor (520x292) à esquerda, desfocada pelo OBS (mesmos filtros DESFOQUE A/B do último minuto, ligam sozinhos ao entrar na cena), placa **JÁ VOLTO**, legenda e contador "FORA HÁ mm:ss". À direita fica a placa do CHAT (a mesma da tela inicial, com correntes), que mostra o chat da Twitch pela própria página, então não precisa de fonte de chat no OBS (`&semchat` desliga).
 Parâmetros: `&brbnome=` (texto da placa), `&brbtxt=` (legenda, ex. BEBENDO ÁGUA, mostrada num quadro destacado com o contador), `&brbtimer=0` (esconde o contador), `&brbx=` `&brby=` (deslocam a webcam, px). O logo some nesta cena.
 
 ## Paçoca
