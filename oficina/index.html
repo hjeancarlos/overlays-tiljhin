@@ -258,6 +258,14 @@ html.camera,html.camera body,html.camera #stage{background:transparent!important
 #camPl>img{width:100%;height:100%}
 #camPl .txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:700;letter-spacing:.34em;font-size:30px;color:var(--ambar);text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(255,122,26,.4);padding-left:.34em;white-space:nowrap}
 #camPl .txt.urg{animation:finalPulse 1s ease-in-out infinite}
+#camSub{position:absolute;width:520px;text-align:center;font-family:var(--font);color:var(--creme);text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 12px rgba(255,122,26,.35)}
+#camSub b{display:block;font-size:24px;font-weight:700;letter-spacing:.32em;padding-left:.32em;color:var(--ambar)}
+#camSub i{display:block;margin-top:8px;font-style:normal;font-size:19px;font-weight:600;letter-spacing:.22em;padding-left:.22em;opacity:.8;font-variant-numeric:tabular-nums}
+#brbChat{position:absolute;left:1330px;top:120px;width:500px;height:420px;border-radius:8px;background:linear-gradient(180deg,rgba(14,9,7,.62),rgba(8,5,4,.74));box-shadow:inset 0 0 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,140,60,.22),0 10px 24px rgba(0,0,0,.55)}
+#brbChat:before{content:"CHAT";position:absolute;left:16px;top:-12px;padding:2px 12px 2px calc(12px + .3em);font:700 13px var(--font);letter-spacing:.3em;color:var(--ambar);background:#1a0f0a;border:1px solid rgba(255,140,60,.35);border-radius:3px}
+#logo,#logoGlow{transition:opacity .6s ease}
+body[data-cena=brb] #logo,body[data-cena=brb] #logoGlow{opacity:0!important}
+#vCam:not([data-m=brb]) #camSub,#vCam:not([data-m=brb]) #brbChat{display:none}
 #camGuia{position:absolute;display:none;align-items:center;justify-content:center;font-family:var(--sans);font-weight:700;letter-spacing:.3em;font-size:26px;color:rgba(246,230,200,.55);
   background:repeating-linear-gradient(135deg,#1b1210 0 22px,#150d0b 22px 44px);box-shadow:inset 0 0 0 2px rgba(255,140,60,.25)}
 #camGuia.on{display:flex}
@@ -370,8 +378,10 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
   <div id="camTint"></div>
   <div id="camBig"><small>AO VIVO EM</small><b id="camBigN">01:00</b></div>
   <div id="camGuia">SUA WEBCAM AQUI · 960 × 540</div>
+  <div id="brbChat"></div>
   <div id="camFr" class="plate"><img src="assets/moldura-cam.webp" alt=""><div class="shine" style="--m:url(assets/moldura-cam.webp);--sd:4s"></div></div>
   <div id="camPl" class="plate"><img src="assets/placa-titulo.webp" alt=""><div class="shine" style="--m:url(assets/placa-titulo.webp);--sd:6s"></div><div class="txt" id="camNome">BIGODINHOS</div></div>
+  <div id="camSub"><b id="camSubT"></b><i id="camSubR"></i></div>
 </div>
 <div id="tmpPn"><div class="bx"><label>COMEÇA ÀS (HH:MM)</label><input id="tmpH" placeholder="17:00" maxlength="5"><label>OU FALTAM (MINUTOS)</label><input id="tmpM" placeholder="5" inputmode="decimal"><div class="bt"><button id="tmpOk">APLICAR</button><button id="tmpX" class="g">PADRÃO</button></div></div></div>
 <div id="frost"></div>
@@ -746,16 +756,20 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
   const Cam=(function(){
     // abertura (onde a webcam aparece), em px da tela 1920x1080. &camx= / &camy= deslocam (px).
     const AP={x:480+(parseFloat(q.get('camx'))||0),y:330+(parseFloat(q.get('camy'))||0),w:960,h:540};
+     const AP0=Object.assign({},AP);
+     // cena BRB: webcam menor (desfocada pelo OBS), à esquerda; chat discreto à direita. &brbx= / &brby= deslocam (px)
+     const APB={x:140+(parseFloat(q.get('brbx'))||0),y:110+(parseFloat(q.get('brby'))||0),w:600,h:337};
+     const BRBNOME=(q.get('brbnome')||'JÁ VOLTO').toUpperCase(),BRBTXT=(q.get('brbtxt')||'PAUSA RÁPIDA').toUpperCase();
+     let modo='conversa',brbT0=0;
     const vc=$('#vCam'),fr=$('#camFr'),gl=$('#camGlow'),pl=$('#camPl'),gu=$('#camGuia'),sc=$('#scene');
-    const ti=$('#camTint'),bg=$('#camBig'),bn=$('#camBigN');
-    ti.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
-    bg.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
-    if(!vc||!sc)return{abre(){},fecha(){}};
-    // moldura: 1055x667 com a abertura em (46.5, 60.1)
-    fr.style.cssText='left:'+(AP.x-46.5)+'px;top:'+(AP.y-60.1)+'px;width:1055px;height:667px';
-    gl.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
-    pl.style.cssText='left:'+(AP.x+AP.w/2-260)+'px;top:'+(AP.y+AP.h+66)+'px';
-    gu.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
+    const ti=$('#camTint'),bg=$('#camBig'),bn=$('#camBigN'),sb=$('#camSub');
+    const aplica=()=>{const k=AP.w/960,r=AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
+      ti.style.cssText='left:'+r;bg.style.cssText='left:'+r;gl.style.cssText='left:'+r;gu.style.cssText='left:'+r;
+      // moldura: 1055x667 com a abertura em (46.5, 60.1)
+      fr.style.cssText='left:'+(AP.x-46.5*k)+'px;top:'+(AP.y-60.1*k)+'px;width:'+(1055*k)+'px;height:'+(667*k)+'px';
+      pl.style.cssText='left:'+(AP.x+AP.w/2-260)+'px;top:'+(AP.y+AP.h+66*k)+'px';
+      sb.style.cssText='left:'+(AP.x+AP.w/2-260)+'px;top:'+(AP.y+AP.h+66*k+105)+'px';};
+    aplica();
     if(q.get('guia'))gu.classList.add('on');
     if(q.get('camnome'))$('#camNome').textContent=q.get('camnome').toUpperCase();
     // placa: BIGODINHOS; no último minuto vira "JÁ VAI COMEÇAR" (o cronômetro está no centro) e, ao zerar, "AO VIVO"
@@ -766,12 +780,19 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
       const left=endTs-Date.now();let t=base,urg=false;
       if(left>0&&left<=cfg.desf*1000+2000){t=BIG?(left<=10000?'ESTAMOS QUASE LÁ':'JÁ VAI COMEÇAR'):'FALTAM '+fmt(left);urg=left<=10000;}
       else if(left<=0&&left>-12000)t='AO VIVO';
-      if(t!==ultimo){ultimo=t;nomeEl.textContent=t;}
+      if(t!==nomeEl.textContent){nomeEl.textContent=t;}
       nomeEl.classList.toggle('urg',urg);
       const gr=left>0&&left<=cfg.desf*1000&&BIG;ti.classList.toggle('on',gr);bg.classList.toggle('on',gr);bg.classList.toggle('urg',left<=10000);if(gr){const f=fmt(left);if(bn.textContent!==f)bn.textContent=f;}
     },200);
-    let tok=0;const cx=AP.x+AP.w/2,cy=AP.y+AP.h/2;
+    // BRB: nome na placa + "fora há mm:ss" (&brbtimer=0 esconde o contador)
+    setInterval(()=>{if(cfg.cena!=='brb'||modo!=='brb')return;
+      if(nomeEl.textContent!==BRBNOME)nomeEl.textContent=BRBNOME;
+      $('#camSubT').textContent=BRBTXT;
+      const sg=Math.floor((Date.now()-brbT0)/1000),m=Math.floor(sg/60),ss=sg%60;
+      $('#camSubR').textContent=q.get('brbtimer')==='0'?'':'FORA HÁ '+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');},250);
+    let tok=0;let cx=0,cy=0;
     function furo(p){ // p 0..1: o buraco cresce do centro
+      cx=AP.x+AP.w/2;cy=AP.y+AP.h/2;
       if(p>=1){sc.style.clipPath='path(evenodd,"M0 0H1920V1080H0Z M'+AP.x+' '+AP.y+'h'+AP.w+'v'+AP.h+'h'+(-AP.w)+'Z")';return;}
       const w=AP.w*p,h=AP.h*p;
       sc.style.clipPath='path(evenodd,"M0 0H1920V1080H0Z M'+(cx-w/2)+' '+(cy-h/2)+'h'+w+'v'+h+'h'+(-w)+'Z")';
@@ -802,8 +823,10 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
           g.fillStyle=gr;g.beginPath();g.arc(a.x,a.y,a.r*4,0,7);g.fill();}
         if(vivo)requestAnimationFrame(f);else g.clearRect(0,0,1920,1080);})();
     }
-    async function abre(){
+    async function abre(m){
       const my=++tok;
+      modo=m==='brb'?'brb':'conversa';Object.assign(AP,modo==='brb'?APB:AP0);aplica();vc.dataset.m=modo;
+      if(modo==='brb'){brbT0=Date.now();ti.classList.remove('on');bg.classList.remove('on');nomeEl.textContent=BRBNOME;}else nomeEl.textContent=base;
       document.documentElement.classList.add('camera');
       vc.classList.add('on');
       await new Promise(r=>setTimeout(r,650));
@@ -863,14 +886,14 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     if(c==='starting')iniciaStarting();else if(c==='encerrando')iniciaTexto();else{loopTok++;limpaModos();}
     let dur=0;if(!semCam&&window.__camera)dur=window.__camera.ir(window.__camera.MAP[c])||0;
     document.documentElement.classList.toggle('jogo',c==='jogo');
-    if(c==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},dur);else if(c==='jogo')Cam.paraJogo();else Cam.fecha();
+    if(c==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},dur);else if(c==='brb'){Cam.fecha();setTimeout(()=>{if(cfg.cena==='brb')Cam.abre('brb');},dur);}else if(c==='jogo')Cam.paraJogo();else Cam.fecha();
     return dur;
   }
   addEventListener('message',function(e){const d=e.data;if(d&&typeof d==='object'&&d.cena)troca(String(d.cena).toLowerCase());});
 
   if(cfg.cena==='jogo')document.documentElement.classList.add('jogo');
   addEventListener('oficina-ready',()=>{window.__terror(cfg.cena);});
-  addEventListener('oficina-ready',()=>{if(cfg.cena==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},400);},{once:true});
+  addEventListener('oficina-ready',()=>{if(cfg.cena==='conversa')setTimeout(()=>{if(cfg.cena==='conversa')Cam.abre();},400);else if(cfg.cena==='brb')setTimeout(()=>{if(cfg.cena==='brb')Cam.abre('brb');},400);},{once:true});
 
   /* ---------- Paçoca: um só, passa por todas as cenas ---------- */
   const Paco=(function(){
@@ -971,7 +994,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     function blResolve(){const todos=blCena.concat(blIn);blRes=blAlvos.map(a=>{const t=a.toLowerCase();return todos.find(n=>n===a)||todos.find(n=>n.toLowerCase()===t)||todos.find(n=>n.toLowerCase().includes(t))||a;});}
     function blEnvia(){if(!blSrc||!wsAtual||wsAtual.readyState!==1||!wsOk)return;(blRes.length?blRes:blAlvos).forEach(src=>blFlt.forEach(f=>wsAtual.send(JSON.stringify({op:6,d:{requestType:'SetSourceFilterEnabled',requestId:'blur',requestData:{sourceName:src,filterName:f,filterEnabled:blAlvo}}}))));}
     function blSet(on){if(on===blAlvo)return;blAlvo=on;blEnvia();}
-    setInterval(()=>{const left=endTs-Date.now();blSet(!!(desfOn&&left>0&&(cfg.cena==='conversa'||cfg.cena==='starting')));},200);
+    setInterval(()=>{const left=endTs-Date.now();blSet(cfg.cena==='brb'||!!(desfOn&&left>0&&(cfg.cena==='conversa'||cfg.cena==='starting')));},200);
     function conn(){
       let ws;try{ws=new WebSocket(url);}catch(e){return setTimeout(conn,3000);}
       window.__obs={ir:cena=>{if(!ws||ws.readyState!==1||!ok)return false;pend=cena;ws.send(JSON.stringify({op:6,d:{requestType:'GetSceneList',requestId:'lista'}}));return true;}};

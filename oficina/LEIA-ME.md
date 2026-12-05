@@ -7,7 +7,7 @@ URL: https://hjeancarlos.github.io/overlays-tiljhin/oficina/index.html
 Simulador: .../oficina/ao-vivo.html
 
 ## Cenas
-starting (forja) · encerrando (porta, painel REDES) · conversa (estante, moldura da webcam) · brb (bancada) e jogo (estante). BRB e jogo ainda sem interface própria.
+starting (forja) · encerrando (porta, painel REDES) · conversa (estante, moldura da webcam) · brb (bancada, webcam desfocada + placa JÁ VOLTO + chat) e jogo (estante). Jogo ainda sem interface própria.
 
 ## Configurar no OBS (uma vez)
 1. OBS > Ferramentas > Configurações do servidor WebSocket: ativar, porta 4455, ativar autenticação e definir senha.
@@ -47,6 +47,10 @@ No OBS: use a MESMA fonte Navegador da Oficina nas cenas Starting, Conversa e Jo
 Panorama novo (`assets/panorama-amb.webp`, gerado por `camwork/ambiente.py` a partir do panorama base + peças em `assets/amb/`): viga de madeira no teto, armário grande, barris, bancada completa com prateleira suspensa, tapete e tochas com luz que treme. Sem `&ambiente=1` tudo continua como antes.
 Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s aparece uma "coisa" na porta: silhueta, olhos (gelo, âmbar, brasa) que piscam, mão na porta, garras, corvo ou pegadas na neve. `&terror=0` desliga; `&terror=tudo` mostra todas juntas (para ajustar posição).
 Peças guardadas e ainda sem uso na página: `mesa` (mesa de taverna com bancos). Falta a teia de aranha.
+
+## Cena BRB (ir ao banheiro / beber água)
+Webcam menor (600x337) à esquerda, desfocada pelo OBS (mesmos filtros DESFOQUE A/B do último minuto, ligam sozinhos ao entrar na cena), placa **JÁ VOLTO**, legenda e contador "FORA HÁ mm:ss". À direita há um painel "CHAT" (500x420 em x=1330, y=120): ponha ali a fonte do chat do OBS. A página desenha por baixo, então webcam e chat do OBS ficam por cima.
+Parâmetros: `&brbnome=` (texto da placa), `&brbtxt=` (legenda, ex. BEBENDO ÁGUA), `&brbtimer=0` (esconde o contador), `&brbx=` `&brby=` (deslocam a webcam, px). O logo some nesta cena.
 
 ## Paçoca
 Padrão: parado no canto da forja (canvas com respiração e piscada), como na tela original.
