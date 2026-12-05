@@ -753,13 +753,13 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     gu.style.cssText='left:'+AP.x+'px;top:'+AP.y+'px;width:'+AP.w+'px;height:'+AP.h+'px';
     if(q.get('guia'))gu.classList.add('on');
     if(q.get('camnome'))$('#camNome').textContent=q.get('camnome').toUpperCase();
-    // placa: BIGODINHOS; no último minuto vira "FALTAM mm:ss" e, ao zerar, "AO VIVO"
+    // placa: BIGODINHOS; no último minuto vira "JÁ VAI COMEÇAR" (o cronômetro está no centro) e, ao zerar, "AO VIVO"
     const BIG=q.get('cronogrande')!=='0'; // &cronogrande=0 esconde o cronômetro grande e o tom de cor
     const nomeEl=$('#camNome'),base=nomeEl.textContent;let ultimo='';
     setInterval(()=>{
       if(cfg.cena!=='conversa'||!endTs)return;
       const left=endTs-Date.now();let t=base,urg=false;
-      if(left>0&&left<=cfg.desf*1000+2000){t='FALTAM '+fmt(left);urg=left<=10000;}
+      if(left>0&&left<=cfg.desf*1000+2000){t=BIG?(left<=10000?'ESTAMOS QUASE LÁ':'JÁ VAI COMEÇAR'):'FALTAM '+fmt(left);urg=left<=10000;}
       else if(left<=0&&left>-12000)t='AO VIVO';
       if(t!==ultimo){ultimo=t;nomeEl.textContent=t;}
       nomeEl.classList.toggle('urg',urg);
