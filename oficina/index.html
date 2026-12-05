@@ -314,7 +314,7 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
       <div class="tx"><div class="lb">ÚLTIMO SUB</div><div class="nm" id="nmSub">—</div></div>
     </div>
     
-    <div id="pacoV"><video id="pvE" src="assets/paco-entrada.webm" muted playsinline preload="auto"></video><video id="pvR" src="assets/paco-respira.webm" muted playsinline preload="auto" loop></video><video id="pvS" src="assets/paco-saida.webm" muted playsinline preload="auto"></video></div>
+    <div id="pacoV"><video id="pvE" data-src="assets/paco-entrada.webm" muted playsinline preload="none"></video><video id="pvR" data-src="assets/paco-respira.webm" muted playsinline preload="none" loop></video><video id="pvS" data-src="assets/paco-saida.webm" muted playsinline preload="none"></video></div>
     <div id="tm-natal" class="tema tm-n">
       <div id="gui"><img src="assets/natal-guirlanda.webp" alt=""></div>
       <canvas id="snow" width="1920" height="1080"></canvas>
@@ -686,10 +686,11 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
   const Paco=(function(){
     /* Paçoca animado (vídeos com transparência): entra andando pela direita, senta, deita e respira;
        ao trocar de cena ele levanta e sai correndo pela esquerda antes da câmera andar.
-       ?paco=estatico volta ao Paçoca parado de antes. */
+       &paco=animado liga o Paçoca animado (o padrão é o Paçoca parado de antes). */
     const nada={seated:()=>false,levanta:async()=>{},chega:async()=>{},idleDe:()=>{}};
-    if(q.get('paco')==='estatico')return nada;
+    if(q.get('paco')!=='animado')return nada; // padrão: Paçoca parado (canvas); animado só com &paco=animado
     const E=$('#pvE'),R=$('#pvR'),S=$('#pvS');if(!E||!R||!S)return nada;
+    [E,R,S].forEach(v=>{v.preload='auto';v.src=v.dataset.src;v.load();});
     const all=[E,R,S],sleep=ms=>new Promise(r=>setTimeout(r,ms));
     let st='fora',tok=0,pronto=false,tipo=0;const LOOPMID=34/24; // ponto do respirar onde a saída emenda
     function mostra(v){all.forEach(x=>{x.style.visibility=(x===v)?'visible':'hidden';});}
