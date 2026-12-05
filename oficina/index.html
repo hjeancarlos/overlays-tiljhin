@@ -229,8 +229,8 @@ body:not([data-cena=starting]):not([data-cena=encerrando]) .pq{opacity:0!importa
 
 /* ---------- cena Conversa: moldura da webcam (buraco no cenário, webcam do OBS aparece por baixo) ---------- */
 html.camera,html.camera body,html.camera #stage{background:transparent!important}
-#tmpPn{position:fixed;left:0;top:0;width:260px;height:150px;z-index:99999;opacity:0;transition:opacity .2s;font:600 13px/1.3 system-ui,sans-serif;color:#ffe9c4;pointer-events:auto}
-#tmpPn:hover,#tmpPn:focus-within{opacity:1}
+#tmpPn{position:fixed;left:0;top:0;width:260px;height:170px;transform:scale(2.4);transform-origin:0 0;z-index:99999;opacity:0;transition:opacity .2s;font:600 13px/1.3 system-ui,sans-serif;color:#ffe9c4;pointer-events:auto}
+#tmpPn.on,#tmpPn:hover,#tmpPn:focus-within{opacity:1}
 #tmpPn .bx{margin:8px;padding:10px 12px;background:rgba(24,12,6,.94);border:2px solid #d98a2b;border-radius:10px;box-shadow:0 6px 18px #000a}
 #tmpPn label{display:block;margin:4px 0 2px;font-size:11px;letter-spacing:.08em;color:#f0b35a}
 #tmpPn input{width:100%;box-sizing:border-box;padding:5px 7px;border-radius:6px;border:1px solid #7a4a1c;background:#0d0603;color:#fff;font:600 15px system-ui}
@@ -443,6 +443,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
   (function(){
     try{const t=JSON.parse(localStorage.getItem('oficina_tempo')||'null');if(t&&!q.has('min')&&!q.has('hora')){if(t.hora)cfg.hora=t.hora;else if(t.min)cfg.minutos=t.min;}}catch(e){}
     const H=$('#tmpH'),M=$('#tmpM');
+    const P=$('#tmpPn');let tt=0;addEventListener('mousemove',function(){P.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){P.classList.remove('on');},5000);});
     $('#tmpOk').onclick=function(){
       const h=H.value.trim(),m=parseFloat(M.value.replace(',','.'));
       if(/^\d{1,2}:\d{2}$/.test(h)){cfg.hora=h;}else if(m>0){cfg.hora='';cfg.minutos=m;}else return;
