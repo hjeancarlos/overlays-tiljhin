@@ -758,7 +758,7 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     const AP={x:480+(parseFloat(q.get('camx'))||0),y:330+(parseFloat(q.get('camy'))||0),w:960,h:540};
      const AP0=Object.assign({},AP);
      // cena BRB: webcam menor (desfocada pelo OBS), à esquerda; chat discreto à direita. &brbx= / &brby= deslocam (px)
-     const APB={x:140+(parseFloat(q.get('brbx'))||0),y:110+(parseFloat(q.get('brby'))||0),w:600,h:337};
+     const APB={x:235+(parseFloat(q.get('brbx'))||0),y:130+(parseFloat(q.get('brby'))||0),w:520,h:292};
      const BRBNOME=(q.get('brbnome')||'JÁ VOLTO').toUpperCase(),BRBTXT=(q.get('brbtxt')||'PAUSA RÁPIDA').toUpperCase();
      let modo='conversa',brbT0=0;
     const vc=$('#vCam'),fr=$('#camFr'),gl=$('#camGlow'),pl=$('#camPl'),gu=$('#camGuia'),sc=$('#scene');
@@ -846,13 +846,10 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     [[2243,358],[4403,150],[5583,358],[6317,358]].forEach(function(p){const d=document.createElement('div');d.className='fk';d.style.left=p[0]+'px';d.style.top=p[1]+'px';d.style.animationDelay=(-Math.random()*2)+'s';cam.appendChild(d);});
     const T=document.getElementById('terror'),B='assets/amb/';
     const P={
-      silhueta:{f:'silhueta',x:70,y:455,h:500},
       gelo:{f:'olhos-gelo',x:760,y:430,w:230},
       ambar:{f:'olhos-ambar',x:1130,y:575,w:290},
       brasa:{f:'olhos-brasa',x:330,y:300,w:210},
-      mao:{f:'mao',x:215,y:520,h:330},
-      garras:{f:'garras',x:60,y:360,h:300},
-      corvo:{f:'corvo',x:185,y:70,h:140},
+      garras:{f:'porta-garras',x:0,y:26,w:333},
       pegadas:{f:'pegadas',x:130,y:905,w:640}
     };
     const el={};
@@ -862,13 +859,10 @@ body[data-cena=conversa] #scene{transition:opacity .15s}
     function show(k,ms,fn){const e=el[k];e.classList.add('on');if(fn)fn(e);at(function(){e.classList.remove('on');},ms);}
     function piscar(k,ms){const e=el[k];e.classList.add('on');[1100,1250,1800,1950].forEach(function(t,i){at(function(){e.style.opacity=i%2?'':0;},t);});at(function(){e.style.opacity='';e.classList.remove('on');},ms);}
     const EV=[
-      function(){show('silhueta',4200);},
       function(){piscar('gelo',4000);},
       function(){piscar('ambar',3800);},
       function(){piscar('brasa',3600);},
-      function(){const e=el.mao;e.style.transform='translateX(-40px)';show('mao',3600,function(){requestAnimationFrame(function(){e.style.transform='none';});});at(function(){e.style.transform='translateX(-30px)';},3000);},
-      function(){show('garras',4200);},
-      function(){const e=el.corvo;e.style.transform='translateY(-30px)';show('corvo',4600,function(){requestAnimationFrame(function(){e.style.transform='none';});});at(function(){e.style.transform='translateY(-40px)';},3900);},
+      function(){show('garras',4600);},
       function(){show('pegadas',6500);}
     ];
     let last=-1,loop=0;

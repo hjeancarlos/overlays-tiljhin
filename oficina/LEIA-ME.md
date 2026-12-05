@@ -44,9 +44,9 @@ Ao ir da Conversa para o Jogo, a moldura da webcam encolhe e voa para a borda es
 No OBS: use a MESMA fonte Navegador da Oficina nas cenas Starting, Conversa e Jogo (Adicionar existente), na Jogo por baixo do META. Transição do OBS: Desvanecer (Fade) de 300 a 500 ms.
 
 ## Ambiente completo (opt-in: `&ambiente=1`)
-Panorama novo (`assets/panorama-amb.webp`, gerado por `camwork/ambiente.py` a partir do panorama base + peças em `assets/amb/`): viga de madeira no teto, armário grande, barris, bancada completa com prateleira suspensa, tapete e tochas com luz que treme. Sem `&ambiente=1` tudo continua como antes.
-Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s aparece uma "coisa" na porta: silhueta, olhos (gelo, âmbar, brasa) que piscam, mão na porta, garras, corvo ou pegadas na neve. `&terror=0` desliga; `&terror=tudo` mostra todas juntas (para ajustar posição).
-Peças guardadas e ainda sem uso na página: `mesa` (mesa de taverna com bancos). Falta a teia de aranha.
+Panorama novo (`assets/panorama-amb.webp`): o panorama base com duas cenas editadas pelo GPT em perspectiva correta (tapete vermelho no chão da Conversa; bancada comprida com caneca, pano e pilar de madeira no BRB), barris e tochas com luz que treme. Sem `&ambiente=1` tudo continua como antes.
+Na cena Encerrando (só com `&ambiente=1`), a cada 6 a 14 s acontece uma coisa na porta: olhos (gelo, âmbar, brasa) que piscam, garras que riscam a porta (arte do GPT que aparece com fade) ou pegadas na neve. `&terror=0` desliga; `&terror=tudo` mostra todas juntas (para ajustar posição).
+Como refazer: as imagens editadas pelo GPT (1672x941, a partir de BASE + GUIA da cena) são coladas por cima do panorama com borda suave; o script de montagem fica na máquina de trabalho, não no repositório.
 
 ## Cena BRB (ir ao banheiro / beber água)
 Webcam menor (600x337) à esquerda, desfocada pelo OBS (mesmos filtros DESFOQUE A/B do último minuto, ligam sozinhos ao entrar na cena), placa **JÁ VOLTO**, legenda e contador "FORA HÁ mm:ss". À direita há um painel "CHAT" (500x420 em x=1330, y=120): ponha ali a fonte do chat do OBS. A página desenha por baixo, então webcam e chat do OBS ficam por cima.
