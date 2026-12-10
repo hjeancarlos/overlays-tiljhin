@@ -77,3 +77,9 @@ A página liga o filtro quando começa o "FALTAM" (últimos `desf` segundos) e d
 ## Token do StreamElements pelo hash
 
 Além de `&se=JWT`, a página aceita `#se=JWT` no fim da URL. O que vem depois do `#` não é enviado ao servidor do GitHub Pages, só fica no OBS.
+
+## Temas de data (`&tema=`)
+- `natal` (padrão de 1 a 25/12), `aniversario` (26/12), `reveillon` (27/12 a 02/01), `nenhum`. Sem `&tema` ele escolhe pela data.
+- Aniversário: bandeirolas, balões e confete; título padrão "FESTA NA FORJA". Réveillon: fogos de artifício dourados; título "VIRADA NA FORJA". `&titulo=` sobrescreve.
+- `&cronogrande=0` desliga o cronômetro grande dentro da webcam (Conversa).
+- Cenas reconhecidas pelo nome: LIVE ON (starting), CAM CHEIA (conversa), JOGO, LIVE OFF (encerrando), BANHEIRO (brb).
