@@ -186,6 +186,52 @@ const num = (v, d) => { const n = parseFloat(v); return isNaN(n) ? d : n; };
 const html = s => (s || '').toString().replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TESTE = new URLSearchParams(location.search).has('teste');  // ?teste mostra uma música de mentira
 
+/* ---------- PONTE PARA O HUD (?k=chave no link do OBS) ----------
+   Com a chave, esta página não desenha nada: só lê a música e manda para o Supabase,
+   de onde o vinil do HUD (StreamElements) pega. Sem a chave, é a plaquinha de sempre.
+   A chave fica SÓ no link do OBS, nunca neste arquivo. */
+const CHAVE = new URLSearchParams(location.search).get('k');
+if (CHAVE) document.getElementById('pl').style.display = 'none';
+const PONTE = { sig: '', capaDe: null, em: 0, ocupado: false };
+
+// capa pequena (96x96 JPEG): o bastante para o rótulo do vinil
+function miniatura(src) {
+  return new Promise(ok => {
+    if (!src) return ok('');
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = c.height = 96;
+        const lado = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - lado) / 2, (img.height - lado) / 2, lado, lado, 0, 0, 96, 96);
+        ok(c.toDataURL('image/jpeg', 0.8));
+      } catch (e) { ok(''); }
+    };
+    img.onerror = () => ok('');
+    img.src = src;
+  });
+}
+
+// manda quando muda; tocando, repete a cada 15 s para o HUD saber que continua vivo
+async function mandarPonte() {
+  if (!CHAVE || PONTE.ocupado) return;
+  const capaId = NP.titulo + '|' + NP.capa.length;
+  const sig = NP.tocando + '|' + NP.artista + '|' + capaId;
+  if (sig === PONTE.sig && !(NP.tocando && Date.now() - PONTE.em > 15000)) return;
+  PONTE.ocupado = true;
+  try {
+    const corpo = { chave: CHAVE, p_tocando: NP.tocando, p_titulo: NP.titulo, p_artista: NP.artista };
+    if (capaId !== PONTE.capaDe) corpo.p_capa = await miniatura(NP.capa);
+    const r = await fetch(TEMA_URL + '/rest/v1/rpc/musica_set', {
+      method: 'POST',
+      headers: { apikey: TEMA_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify(corpo)
+    });
+    if (r.ok) { PONTE.sig = sig; PONTE.capaDe = capaId; PONTE.em = Date.now(); }
+  } catch (e) { /* sem rede: tenta de novo na próxima */ }
+  PONTE.ocupado = false;
+}
+
 /* ---------- TEMA ---------- */
 // Mesma regra do HUD: o HUD publica o tema do dia (auto já resolvido) e a plaquinha segue.
 const COROAS_FIM = { natal:'https://cdn.streamelements.com/uploads/01m7pezx5qjrecmqpcqq804nfw.webp', aniversario:'https://cdn.streamelements.com/uploads/01m7pezx673cvf7zjebr27meak.webp', reveillon:'https://cdn.streamelements.com/uploads/01m7pezx6r74hxgfh3gtyhfrpf.webp' };
@@ -238,7 +284,7 @@ r.setProperty('--pad', ESPACO_COROA + 'px');
 r.setProperty('--crest', COROA_LARGURA + 'px');
 
 /* ---------- MÚSICA TOCANDO (SMTC-Bridge) ---------- */
-const NP = { titulo: '', artista: '', pos: 0, fim: 0, em: 0, tocando: false, falhas: 0 };
+const NP = { titulo: '', artista: '', capa: '', pos: 0, fim: 0, em: 0, tocando: false, falhas: 0 };
 const PLAYING = 4; // status "tocando" do Windows
 
 async function lerMusica() {
@@ -251,9 +297,11 @@ async function lerMusica() {
     const data = await resp.json();
     NP.falhas = 0;
     aplicarMusica(data);
+    mandarPonte();
   } catch (e) {
     // Bridge fechado ou sem resposta: some depois de 2 falhas seguidas
     if (++NP.falhas >= 2) NP.tocando = false;
+    mandarPonte();
   }
 }
 
@@ -289,6 +337,8 @@ function aplicarMusica(data) {
     const np = $('np');
     np.classList.remove('troca'); void np.offsetWidth; np.classList.add('troca');
   }
+
+  NP.capa = mp.Thumbnail || '';
 
   // posição: o Bridge manda a posição + a hora em que ela foi medida
   NP.fim = num(tl.EndTime, 0);
