@@ -194,6 +194,27 @@ const CHAVE = new URLSearchParams(location.search).get('k');
 if (CHAVE) document.getElementById('pl').style.display = 'none';
 const PONTE = { sig: '', capaDe: null, em: 0, ocupado: false };
 
+/* ---------- UMA FONTE SÓ (#link-do-HUD no fim do link do OBS) ----------
+   A página abre o HUD do StreamElements dentro dela e entrega a música direto, sem Supabase.
+   O link do HUD fica SÓ no OBS, nunca neste arquivo. */
+const HUD_LINK = location.hash.slice(1);
+const UMA_FONTE = HUD_LINK.startsWith('https://streamelements.com/overlay/');
+if (UMA_FONTE) {
+  document.getElementById('pl').style.display = 'none';
+  const f = document.createElement('iframe');
+  f.src = HUD_LINK;
+  f.style.cssText = 'position:fixed;left:0;top:0;width:1920px;height:1080px;border:0;background:transparent;color-scheme:normal';
+  document.body.appendChild(f);
+  let capaDe = null, capa = Promise.resolve('');
+  // o HUD pergunta, a página responde
+  window.addEventListener('message', async e => {
+    if (!e.data || e.data.jhin !== 'musica?') return;
+    const id = NP.titulo + '|' + NP.capa.length;
+    if (id !== capaDe) { capaDe = id; capa = miniatura(NP.capa); }
+    e.source.postMessage({ jhin: 'musica', tocando: NP.tocando, titulo: NP.titulo, artista: NP.artista, capa: await capa }, '*');
+  });
+}
+
 // capa pequena (96x96 JPEG): o bastante para o rótulo do vinil
 function miniatura(src) {
   return new Promise(ok => {
