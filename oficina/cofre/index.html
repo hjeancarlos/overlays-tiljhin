@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>TIL JHIN · Oficina do Cofre (cenários estáticos)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-family:'Cinzel',Georgia,serif;color:#f6e6c8}
+.cena{position:absolute;inset:0;display:none}
+body[data-cena=starting] #c-starting,body[data-cena=conversa] #c-conversa,body[data-cena=brb] #c-brb,body[data-cena=encerrando] #c-encerrando{display:block}
+.fundo{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.bx{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-shadow:0 3px 4px #000,0 0 16px rgba(255,140,40,.35)}
+.t{font-weight:700;font-size:36px;letter-spacing:.1em}
+.lb{font-family:'Montserrat',sans-serif;font-weight:800;font-size:17px;letter-spacing:.3em;color:#f2b45a;padding-left:.3em}
+.nm{font-weight:700;font-size:28px;letter-spacing:.03em;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.num{font-weight:900;line-height:1.05;color:#ffc869;font-variant-numeric:lining-nums tabular-nums;text-shadow:0 4px 3px #000,0 0 30px rgba(255,110,20,.75)}
+.num.urg{color:#ff6a3a}
+.logo{position:absolute}
+.painel{position:absolute;border-radius:14px;background:rgba(10,7,6,.55)}
+/* chat */
+.chatbox{position:absolute;display:flex;flex-direction:column}
+.chatbox .lb{text-align:center;padding-bottom:10px;border-bottom:1px solid rgba(242,180,90,.35)}
+#chatList{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;overflow:hidden;padding-top:8px}
+.msg{padding:7px 9px 8px 12px;border-left:3px solid #ff7a1a;border-radius:3px;font-family:'Montserrat',sans-serif;font-weight:500;font-size:19px;line-height:1.28;word-break:break-word;background:linear-gradient(90deg,rgba(74,34,22,.6),rgba(30,16,12,.2));text-shadow:0 1px 2px #000}
+.msg .nk{font-weight:700;color:#f2b45a;margin-right:7px}
+.msg .bd{display:inline-block;height:18px;vertical-align:-3px;margin-right:5px}
+.msg .em{display:inline-block;height:26px;vertical-align:-7px;margin:0 1px}
+/* redes */
+.rd{width:100%;flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;border-bottom:1px solid rgba(242,180,90,.25)}
+.rd:last-child{border:0}.rd span{font-weight:700;font-size:30px}
+/* último minuto, dentro da webcam */
+#big{border-radius:0 0 90px 90px;position:absolute;left:500px;top:620px;width:951px;height:214px;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:14px;background:linear-gradient(transparent,rgba(10,5,3,.85))}
+#big.on{display:flex}
+/* moldura da webcam no BANHEIRO */
+#molduraBrb{position:absolute;left:218.6px;top:116.9px;width:552.3px;height:319.2px}
+#tmpPn{position:absolute;left:16px;top:16px;z-index:9;display:none;gap:8px;padding:12px;background:#140c09;border:1px solid #f2b45a;border-radius:8px;font:700 16px 'Montserrat',sans-serif}
+#tmpPn.on{display:flex;flex-direction:column}#tmpPn input,#tmpPn button{font:inherit;padding:6px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+ <!-- LIVE ON -->
+ <div class="cena" id="c-starting">
+  <img class="fundo" src="liveon.webp" alt="">
+  <img class="logo" src="../assets/logo.webp" alt="" style="left:505px;top:22px;width:880px">
+  <div class="bx" style="left:612px;top:292px;width:668px;height:86px"><div class="t" id="titulo">A LIVE ESTÁ INICIANDO</div></div>
+  <div class="bx" style="left:590px;top:470px;width:710px;height:282px"><div class="lb" id="lbl" style="font-size:24px">FALTAM</div><div class="num" id="digits" style="font-size:132px">00:00</div></div>
+  <div class="bx" style="left:545px;top:914px;width:325px;height:80px"><div class="lb">ÚLTIMO SEGUIDOR</div><div class="nm seg">—</div></div>
+  <div class="bx" style="left:1031px;top:914px;width:325px;height:80px"><div class="lb">ÚLTIMO SUB</div><div class="nm sub">—</div></div>
+  <img src="../assets/pacoca.webp" alt="" style="position:absolute;left:40px;top:848px;width:345px">
+ </div>
+
+ <!-- CAM CHEIA -->
+ <div class="cena" id="c-conversa">
+  <img class="fundo" src="camcheia.webp" alt="">
+  <img class="logo" src="../assets/logo.webp" alt="" style="left:607px;top:30px;width:736px">
+  <div class="chatbox" id="chatCam" style="left:52px;top:148px;width:320px;height:590px"><div class="lb">CHAT</div><div id="chatList"></div></div>
+  <div class="bx" id="extra" style="left:1540px;top:440px;width:332px;height:152px;gap:2px"><div class="lb" style="font-size:13px">ÚLTIMO SEGUIDOR</div><div class="nm seg" style="font-size:24px">—</div><div class="lb" style="font-size:13px;margin-top:10px">ÚLTIMO SUB</div><div class="nm sub" style="font-size:24px">—</div></div>
+  <div class="bx" style="left:735px;top:892px;width:450px;height:74px"><div class="t" id="camNome" style="letter-spacing:.28em;padding-left:.28em">BIGODINHOS</div></div>
+  <div id="big"><div class="num" id="bigN" style="font-size:120px"></div></div>
+ </div>
+
+ <!-- BANHEIRO -->
+ <div class="cena" id="c-brb">
+  <img class="fundo" id="fundoBrb" src="banheiro.webp" alt="" style="clip-path:path(evenodd,'M0 0H1920V1080H0Z M235 130h520v292h-520Z')">
+  <img id="molduraBrb" src="moldura.webp" alt="">
+  <img src="placa.webp" alt="" style="position:absolute;left:235px;top:464px;width:520px;height:110px">
+  <div class="bx" style="left:275px;top:485px;width:440px;height:68px"><div class="t" id="brbNome" style="letter-spacing:.2em">JÁ VOLTO</div></div>
+  <div class="bx painel" style="left:295px;top:584px;width:400px;height:104px;background:rgba(10,7,6,.82)"><div class="lb" id="brbTxt">PAUSA RÁPIDA</div><div class="t num" id="brbT" style="font-size:34px"></div></div>
+  <div class="chatbox" id="chatBrb" style="left:1076px;top:66px;width:360px;height:668px"><div class="lb">CHAT</div></div>
+ </div>
+
+ <!-- LIVE OFF -->
+ <div class="cena" id="c-encerrando">
+  <img class="fundo" src="liveoff.webp" alt="">
+  <img class="logo" src="../assets/logo.webp" alt="" style="left:620px;top:38px;width:680px">
+  <div class="bx" style="left:645px;top:284px;width:630px;height:84px"><div class="t" id="frase"></div></div>
+  <div class="bx" style="left:720px;top:520px;width:455px;height:142px;gap:8px"><div class="lb" id="proxL">PRÓXIMA LIVE</div><div class="num" id="proxV" style="font-size:56px">EM BREVE</div></div>
+  <div class="bx" id="redes" style="left:1505px;top:105px;width:336px;height:660px"></div>
+  <div class="bx" style="left:545px;top:918px;width:322px;height:80px"><div class="lb">ÚLTIMO SEGUIDOR</div><div class="nm seg">—</div></div>
+  <div class="bx" style="left:1033px;top:918px;width:322px;height:80px"><div class="lb">ÚLTIMO SUB</div><div class="nm sub">—</div></div>
+ </div>
+
+ <div id="tmpPn"><label>Começa às (HH:MM) <input id="tmpH" size="6"></label><label>ou faltam (min) <input id="tmpM" size="4"></label><button id="tmpOk">Aplicar</button><button id="tmpX">Padrão</button></div>
+</div>
+
+<script>
+/* Versão sem animação da Oficina. Só mudam: contador, chat, nomes e textos.
+   Mesmos parâmetros da oficina/index.html (hora, min, titulo, obs, senha, se, auto60, desf, blur...).
+   Novo: atraso=2000 (ms entre a troca de cena e a troca do cenário, para a transição do cofre cobrir). */
+(function(){
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,''));
+  const stage=$('#stage');
+  function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+')';}
+  addEventListener('resize',fit);fit();
+
+  const d0=new Date(),md=(d0.getMonth()+1)*100+d0.getDate();
+  const festa=md===1226?'FESTA NA FORJA':(md>=1227||md<=102)?'VIRADA NA FORJA':'';
+  const cfg={min:parseFloat(q.get('min'))||5,hora:q.get('hora')||'',titulo:q.get('titulo')||festa||'A LIVE ESTÁ INICIANDO',fim:q.get('fim')||'ENTRANDO AO VIVO',
+    desf:q.has('desf')?(parseFloat(q.get('desf'))||0):60,atraso:q.has('atraso')?(+q.get('atraso')||0):2000};
+  const AUTO60=q.get('auto60')!=='0';
+  const frases=(q.get('titulo')||'OBRIGADO, BIGODINHOS!|A FORJA DESCANSA POR HOJE|ATÉ A PRÓXIMA!').split('|');
+  $('#proxL').textContent=q.get('proxlbl')||'PRÓXIMA LIVE';$('#proxV').textContent=q.get('prox')||'EM BREVE';
+  const camBase=(q.get('camnome')||'BIGODINHOS').toUpperCase();
+  $('#brbNome').textContent=(q.get('brbnome')||'JÁ VOLTO').toUpperCase();$('#brbTxt').textContent=(q.get('brbtxt')||'PAUSA RÁPIDA').toUpperCase();
+  $('#redes').innerHTML=['TWITCH','YOUTUBE','KICK','TIKTOK','INSTAGRAM','X / TWITTER'].map(r=>'<div class="rd"><div class="lb">'+r+'</div><span>@tiljhin</span></div>').join('');
+  // no 31/12 o contador da virada ocupa a placa da direita na CAM CHEIA
+  if(md===1231)$('#extra').style.visibility='hidden';
+  if(q.has('guia'))$('#fundoBrb').style.opacity='.5';
+
+  function ajusta(el,max){const box=el.parentElement;el.style.fontSize=max+'px';let s=max;while(el.scrollWidth>box.clientWidth&&s>14)el.style.fontSize=(--s)+'px';}
+
+  /* ---------- contador ---------- */
+  let endTs=0;
+  function setEnd(){
+    if(/^\d{1,2}:\d{2}$/.test(cfg.hora)){const [hh,m]=cfg.hora.split(':').map(Number),d=new Date();d.setHours(hh,m,0,0);if(d<=new Date())d.setDate(d.getDate()+1);endTs=+d;}
+    else endTs=Date.now()+cfg.min*60000;
+  }
+  function fmt(ms){const t=Math.max(0,Math.ceil(ms/1000)),hh=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60,p=n=>String(n).padStart(2,'0');return hh?hh+':'+p(m)+':'+p(s):p(m)+':'+p(s);}
+  try{const t=JSON.parse(localStorage.getItem('oficina_tempo')||'null');if(t&&!q.has('min')&&!q.has('hora')){if(t.hora)cfg.hora=t.hora;else if(t.min)cfg.min=t.min;}}catch(e){}
+
+  let cena='',brbT0=0,fi=0,foi60=false,zerou=0;
+  const CENAS=['starting','encerrando','brb','conversa','jogo'];
+  function troca(c){
+    if(CENAS.indexOf(c)<0||c===cena)return;
+    cena=c;document.body.dataset.cena=c;
+    if(c==='starting'){const antes=endTs;setEnd();if(endTs-antes>1000){foi60=false;zerou=0;}}
+    if(c==='brb'){brbT0=Date.now();$('#chatBrb').appendChild($('#chatList'));}
+    if(c==='conversa')$('#chatCam').appendChild($('#chatList'));
+    if(c==='encerrando'){fi=0;frase();}
+    tick();
+  }
+  function frase(){const e=$('#frase');e.textContent=frases[fi%frases.length];ajusta(e,36);}
+  setInterval(()=>{if(cena==='encerrando'){fi++;frase();}},6500);
+
+  function tick(){
+    const left=endTs-Date.now(),urg=left>0&&left<=10000,d=$('#digits');
+    if(left<=0&&!zerou)zerou=Date.now();
+    // contagem encerrada: volta a contar para o dia seguinte só na LIVE ON
+    d.textContent=fmt(left);d.classList.toggle('urg',urg);
+    const t=$('#titulo'),tx=left<=0?cfg.fim:(left<=300000?cfg.titulo:(cfg.hora?'A LIVE COMEÇA ÀS '+cfg.hora:cfg.titulo));
+    if(t.textContent!==tx){t.textContent=tx;ajusta(t,36);}
+    $('#lbl').style.visibility=left<=0?'hidden':'visible';
+    const ult=cfg.desf>0&&left>0&&left<=cfg.desf*1000;
+    if(ult&&!foi60&&AUTO60&&cena==='starting'){foi60=true;if(!(window.__obs&&window.__obs.ir('conversa')))troca('conversa');}
+    let nome=camBase;
+    if(ult)nome=urg?'ESTAMOS QUASE LÁ':'JÁ VAI COMEÇAR';else if(left<=0&&zerou&&Date.now()-zerou<12000)nome='AO VIVO';
+    const n=$('#camNome');if(n.textContent!==nome){n.textContent=nome;ajusta(n,36);}
+    $('#big').classList.toggle('on',ult);if(ult){$('#bigN').textContent=fmt(left);$('#bigN').classList.toggle('urg',urg);}
+    if(cena==='brb'){const s=Math.floor((Date.now()-brbT0)/1000);$('#brbT').textContent=q.get('brbtimer')==='0'?'':'FORA HÁ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+  }
+  setInterval(tick,200);
+
+  /* painel escondido (OBS: botão direito na fonte > Interagir) */
+  (function(){const P=$('#tmpPn');let tt=0;addEventListener('mousemove',()=>{P.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>P.classList.remove('on'),5000);});
+    $('#tmpOk').onclick=()=>{const hh=$('#tmpH').value.trim(),m=parseFloat($('#tmpM').value.replace(',','.'));
+      if(/^\d{1,2}:\d{2}$/.test(hh))cfg.hora=hh;else if(m>0){cfg.hora='';cfg.min=m;}else return;
+      try{localStorage.setItem('oficina_tempo',JSON.stringify({hora:cfg.hora,min:cfg.min}));}catch(e){}
+      foi60=false;zerou=0;setEnd();tick();};
+    $('#tmpX').onclick=()=>{try{localStorage.removeItem('oficina_tempo');}catch(e){}location.reload();};})();
+
+  /* ---------- último seguidor / sub ---------- */
+  function nomes(seg,sub){if(seg)$$('.seg').forEach(e=>e.textContent=seg);if(sub)$$('.sub').forEach(e=>e.textContent=sub);}
+  nomes(q.get('seg'),q.get('sub'));
+  (function(){const tk=q.get('se')||h.get('se');if(!tk)return;const H={headers:{Authorization:'Bearer '+tk,Accept:'application/json'}};let ch=q.get('canalid')||'';
+    async function ciclo(){try{if(!ch){const r=await fetch('https://api.streamelements.com/kappa/v2/channels/me',H);ch=(await r.json())._id;}
+        const r=await fetch('https://api.streamelements.com/kappa/v2/sessions/'+ch,H),j=await r.json(),d=j.data||j;
+        nomes(d['follower-latest']&&d['follower-latest'].name,d['subscriber-latest']&&d['subscriber-latest'].name);
+      }catch(e){console.warn('StreamElements:',e);}setTimeout(ciclo,20000);}
+    ciclo();})();
+
+  /* ---------- Chat da Twitch (leitura anônima, sem login) + ponte p/ outras plataformas ---------- */
+  (function(){
+    const lists=[$('#chatList'),$('#chatListB')].filter(Boolean);const MAX=14;
+    const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function add(o){ // o:{nick,msg,emotes:[{id,a,b}],sub,mod,vip,bc}
+      let html='',t=o.msg||'';
+      if(o.emotes&&o.emotes.length){const ems=o.emotes.slice().sort((x,y)=>x.a-y.a);let p=0,ch=[...t];
+        ems.forEach(e=>{html+=esc(ch.slice(p,e.a).join(''))+'<img class="em" src="https://static-cdn.jtvnw.net/emoticons/v2/'+e.id+'/default/dark/2.0" alt="">';p=e.b+1;});
+        html+=esc(ch.slice(p).join(''));}
+      else html=esc(t);
+      const el=document.createElement('div');el.className='msg';
+      let bd='';if(o.bc)bd+='<img class="bd" src="../assets/monograma.webp" alt="">';if(o.mod)bd+='<img class="bd" src="../assets/gema.webp" alt="">';if(o.sub)bd+='<img class="bd" src="../assets/bigode-ferro.webp" alt="">';
+      el.innerHTML=bd+'<span class="nk">'+esc(o.nick||'')+'</span>'+html;
+      lists.forEach((l,k)=>{l.appendChild(k?el.cloneNode(true):el);while(l.children.length>MAX)l.removeChild(l.firstChild);});
+    }
+    window.addEventListener('message',e=>{const d=e.data;if(d&&d.chat)add(d.chat);});
+    window.__chat=add;
+    const q=new URLSearchParams(location.search),canal=(q.get('canal')||'tiljhin').toLowerCase().replace('#','');
+    if(q.has('demo')){[['Bigodinho_01','Bora que a forja já esquentou! 🔥',1],['maria_gamer','boa noite chat','0'],['ZeCarlos','hoje tem DBD ou Overwatch?',1],['LuaNegra','o Paçoca tá lindo nessa overlay',0]].forEach((m,i)=>setTimeout(()=>add({nick:m[0],msg:m[1],sub:m[2]==1}),400+i*350));}
+    function conn(){
+      let ws;try{ws=new WebSocket('wss://irc-ws.chat.twitch.tv:443');}catch(e){return;}
+      ws.onopen=()=>{ws.send('CAP REQ :twitch.tv/tags twitch.tv/commands');ws.send('PASS SCHMOOPIIE');ws.send('NICK justinfan'+(10000+Math.random()*80000|0));ws.send('JOIN #'+canal);};
+      ws.onmessage=ev=>{ev.data.split('\r\n').forEach(line=>{
+        if(line.startsWith('PING')){ws.send('PONG :tmi.twitch.tv');return;}
+        const m=line.match(/^@(\S+) :([^!]+)![^ ]+ PRIVMSG #\S+ :(.*)$/);if(!m)return;
+        const tg={};m[1].split(';').forEach(p=>{const i=p.indexOf('=');tg[p.slice(0,i)]=p.slice(i+1);});
+        let msg=m[3];if(msg.startsWith('\u0001ACTION '))msg=msg.slice(8).replace(/\u0001$/,'');
+        if(/^!/.test(msg))return; // esconde comandos de bot
+        const emotes=[];(tg.emotes||'').split('/').forEach(g=>{if(!g)return;const [id,rs]=g.split(':');rs.split(',').forEach(r=>{const [a,b]=r.split('-').map(Number);emotes.push({id,a,b});});});
+        const bs=tg.badges||'';
+        add({nick:tg['display-name']||m[2],msg,emotes,sub:/subscriber|founder/.test(bs),mod:/moderator/.test(bs),bc:/broadcaster/.test(bs)});
+      });};
+      ws.onclose=()=>setTimeout(conn,4000);
+    }
+    if(!q.has('semchat'))conn();
+  })();
+
+
+  /* ---------- OBS (obs-websocket): segue a cena no ar e liga o desfoque ---------- */
+  setEnd();troca((q.get('cena')||'starting').toLowerCase());
+  (function(){
+    const o=q.get('obs');if(!o)return;
+    const url=/^\d+$/.test(o)?'ws://127.0.0.1:'+o:o,senha=q.get('senha')||'';
+    const mapa=(q.get('mapa')||'').split(',').filter(Boolean).map(x=>{const i=x.lastIndexOf(':');return [x.slice(0,i).trim().toLowerCase(),x.slice(i+1).trim().toLowerCase()];});
+    const KW=[['live off','encerrando'],['encerr','encerrando'],['live on','starting'],['cam cheia','conversa'],['banheiro','brb'],['start','starting'],['brb','brb'],['volto','brb'],['conversa','conversa'],['jogo','jogo'],['game','jogo']];
+    const qual=nome=>{const n=(nome||'').toLowerCase();for(const [k,v] of mapa)if(n===k)return v;for(const [k,v] of KW)if(n.includes(k))return v;return null;};
+    const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+    const sha=async s=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
+    const BL=q.has('blur')?q.get('blur'):'Webcam Logitech Brio|Mídia:DESFOQUE A,DESFOQUE B';
+    const bi=BL.lastIndexOf(':'),alvos=bi>0?BL.slice(0,bi).split('|').map(x=>x.trim()).filter(Boolean):[],filtros=bi>0?BL.slice(bi+1).split(',').map(x=>x.trim()).filter(Boolean):[];
+    let ws=null,ok=false,blur=false,pend='',nomesObs=[],agenda=0,prox=null;
+    const req=(type,id,data)=>{if(ws&&ws.readyState===1&&ok)ws.send(JSON.stringify({op:6,d:{requestType:type,requestId:id,requestData:data}}));};
+    function enviaBlur(){alvos.forEach(a=>{const t=a.toLowerCase(),src=nomesObs.find(n=>n===a)||nomesObs.find(n=>n.toLowerCase().includes(t))||a;filtros.forEach(f=>req('SetSourceFilterEnabled','blur',{sourceName:src,filterName:f,filterEnabled:blur}));});}
+    setInterval(()=>{const left=endTs-Date.now(),on=cena==='brb'||(cfg.desf>0&&left>0&&left<=cfg.desf*1000&&(cena==='conversa'||cena==='starting'));if(on!==blur){blur=on;enviaBlur();}},200);
+    window.__obs={ir:c=>{if(!ok)return false;pend=c;req('GetSceneList','lista');return true;}};
+    function conn(){
+      try{ws=new WebSocket(url);}catch(e){return setTimeout(conn,3000);}
+      ok=false;
+      ws.onmessage=async ev=>{
+        const m=JSON.parse(ev.data),r=m.d&&m.d.responseData;
+        if(m.op===0){const id={rpcVersion:1},a=m.d.authentication;if(a&&senha){id.authentication=await sha(await sha(senha+a.salt)+a.challenge);}ws.send(JSON.stringify({op:1,d:id}));}
+        else if(m.op===2){ok=true;req('GetCurrentProgramScene','cena');req('GetInputList','in');enviaBlur();}
+        else if(m.op===7&&r){
+          if(m.d.requestId==='cena'){const c=qual(r.currentProgramSceneName||r.sceneName);if(c)troca(c);}
+          else if(m.d.requestId==='in'){nomesObs=(r.inputs||[]).map(x=>x.inputName);enviaBlur();}
+          else if(m.d.requestId==='lista'){const s=(r.scenes||[]).find(x=>qual(x.sceneName)===pend);if(s)req('SetCurrentProgramScene','vai',{sceneName:s.sceneName});}
+          else if(m.d.requestId==='tr'&&prox){const c=prox;prox=null;clearTimeout(agenda);const esp=/cofre/i.test(r.transitionName||'')?cfg.atraso:0;agenda=setTimeout(()=>troca(c),esp);}
+        }
+        else if(m.op===5&&m.d.eventType==='CurrentProgramSceneChanged'){const c=qual(m.d.eventData.sceneName);if(c){clearTimeout(agenda);prox=c;req('GetCurrentSceneTransition','tr');}}
+      };
+      ws.onclose=()=>{ok=false;setTimeout(conn,3000);};ws.onerror=()=>{try{ws.close();}catch(e){}};
+    }
+    conn();
+  })();
+})();
+</script>
+</body>
+</html>
