@@ -77,13 +77,27 @@ Object.assign(placa.style,{left:X+'px',top:Y+'px',scale:TAM});
 function escala(){stage.style.transform='scale('+innerWidth/1920+')';}
 addEventListener('resize',escala);escala();
 
-/* som sintetizado: nada de arquivo externo */
-let ac;
-function som(freq,dur,vol,tipo){
+/* som: só ruído filtrado (estouro, estalo e batida), sem bipes nem tons metálicos */
+let ac, saida;
+function ruido(dur,tipo,freq,vol,atraso){
   if(q.get('som')==='0')return;
-  try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
-  o.type=tipo;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq/2,t+dur);
-  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start();o.stop(t+dur);}catch(e){}
+  try{
+    if(!ac)ac=new AudioContext();
+    if(ac.resume&&ac instanceof AudioContext)ac.resume();
+    if(!saida){saida=ac.createDynamicsCompressor();saida.connect(ac.destination);}
+    const n=Math.ceil(ac.sampleRate*dur), buf=ac.createBuffer(1,n,ac.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)*Math.min(1,i/(ac.sampleRate*.004));
+    const o=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+    o.buffer=buf;f.type=tipo;f.frequency.value=freq;f.Q.value=.7;g.gain.value=vol;
+    o.connect(f).connect(g).connect(saida);o.start(ac.currentTime+(atraso||0));
+  }catch(e){}
+}
+const tique=()=>ruido(.05,'bandpass',1400,.35);
+const batida=forte=>ruido(.45,'lowpass',190,forte?2.2:1.5);
+function estouro(atraso){
+  atraso=atraso||0;
+  ruido(1.3,'lowpass',260+Math.random()*260,1.1,atraso);
+  for(let i=0;i<16;i++)ruido(.02,'highpass',1500+Math.random()*1500,.05+Math.random()*.1,atraso+.15+Math.random()*.85);
 }
 
 /* fogos */
@@ -100,7 +114,7 @@ function explode(f){
   const n=(CAM?70:45)+Math.random()*25;
   for(let i=0;i<n;i++){const a=Math.random()*6.283,v=Math.sqrt(Math.random())*(CAM?7:5);
     P.push({x:f.x,y:f.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:1,cor:Math.random()<.2?'#fff':f.cor});}
-  som(140,.5,.18,'triangle');
+  estouro();
 }
 let ultimo=performance.now();
 function desenha(agora){
@@ -120,7 +134,7 @@ const d2=n=>String(n).padStart(2,'0');
 let visto=null, festejou=false;
 function festa(){
   festejou=true;stage.classList.remove('final');stage.classList.add('festa');fogos=2;
-  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>som(f*2,1.2,.16,'sine'),i*130));
+  [0,.18,.42].forEach(estouro);
   setTimeout(()=>{fogos=1;},20000);
   setTimeout(()=>{fogos=0;placa.classList.add('some');$('festao').classList.add('some');},180000);    // some depois de 3 min
 }
@@ -137,8 +151,8 @@ function tick(){
   $('tempo').innerHTML=[...txt].map(ch=>'<span'+(ch===':'?' class="p"':'')+'>'+ch+'</span>').join('');
   if(s<=10){
     stage.classList.add('final');const n=$('num');n.textContent=s;n.classList.remove('bate');void n.offsetWidth;n.classList.add('bate');
-    som(s<=3?880:520,.35,.25,'square');
-  }else if(s<=60){$('lbl').textContent='ÚLTIMO MINUTO';placa.style.transform='scale(1.12)';som(1200,.06,.06,'square');}
+    batida(s<=3);
+  }else if(s<=60){$('lbl').textContent='ÚLTIMO MINUTO';placa.style.transform='scale(1.12)';tique();}
 }
 setInterval(tick,100);tick();
 </script>
