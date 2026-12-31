@@ -223,7 +223,8 @@ body[data-cena=starting] #c-starting,body[data-cena=conversa] #c-conversa,body[d
     const sha=async s=>b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)));
     const BL=q.has('blur')?q.get('blur'):'Webcam Logitech Brio|Mídia:DESFOQUE A,DESFOQUE B';
     const bi=BL.lastIndexOf(':'),alvos=bi>0?BL.slice(0,bi).split('|').map(x=>x.trim()).filter(Boolean):[],filtros=bi>0?BL.slice(bi+1).split(',').map(x=>x.trim()).filter(Boolean):[];
-    let ws=null,ok=false,blur=false,pend='',nomesObs=[],agenda=0,prox=null;
+    let ws=null,ok=false,blur=false,pend='',nomesObs=[],agenda=0,prox=null,tIni=0,trNome='';
+    const vai=(c,esp)=>{clearTimeout(agenda);prox=c;agenda=setTimeout(()=>{prox=null;troca(c);},esp);};
     const req=(type,id,data)=>{if(ws&&ws.readyState===1&&ok)ws.send(JSON.stringify({op:6,d:{requestType:type,requestId:id,requestData:data}}));};
     function enviaBlur(){alvos.forEach(a=>{const t=a.toLowerCase(),src=nomesObs.find(n=>n===a)||nomesObs.find(n=>n.toLowerCase().includes(t))||a;filtros.forEach(f=>req('SetSourceFilterEnabled','blur',{sourceName:src,filterName:f,filterEnabled:blur}));});}
     setInterval(()=>{const left=endTs-Date.now(),on=cena==='brb'||(cfg.desf>0&&left>0&&left<=cfg.desf*1000&&(cena==='conversa'||cena==='starting'));if(on!==blur){blur=on;enviaBlur();}},200);
@@ -239,9 +240,11 @@ body[data-cena=starting] #c-starting,body[data-cena=conversa] #c-conversa,body[d
           if(m.d.requestId==='cena'){const c=qual(r.currentProgramSceneName||r.sceneName);if(c)troca(c);}
           else if(m.d.requestId==='in'){nomesObs=(r.inputs||[]).map(x=>x.inputName);enviaBlur();}
           else if(m.d.requestId==='lista'){const s=(r.scenes||[]).find(x=>qual(x.sceneName)===pend);if(s)req('SetCurrentProgramScene','vai',{sceneName:s.sceneName});}
-          else if(m.d.requestId==='tr'&&prox){const c=prox;prox=null;clearTimeout(agenda);const esp=/cofre/i.test(r.transitionName||'')?cfg.atraso:0;agenda=setTimeout(()=>troca(c),esp);}
+          else if(m.d.requestId==='ini'){const c=qual(r.currentProgramSceneName||r.sceneName);if(c&&c!==cena)vai(c,/cofre/i.test(trNome)?Math.max(0,cfg.atraso-(Date.now()-tIni)):0);}
         }
-        else if(m.op===5&&m.d.eventType==='CurrentProgramSceneChanged'){const c=qual(m.d.eventData.sceneName);if(c){clearTimeout(agenda);prox=c;req('GetCurrentSceneTransition','tr');}}
+        /* o aviso de "cena mudou" só chega quando a transição termina; por isso o atraso conta do INÍCIO dela */
+        else if(m.op===5&&m.d.eventType==='SceneTransitionStarted'){tIni=Date.now();trNome=m.d.eventData.transitionName||'';req('GetCurrentProgramScene','ini');}
+        else if(m.op===5&&m.d.eventType==='CurrentProgramSceneChanged'){const c=qual(m.d.eventData.sceneName);if(c&&c!==prox)setTimeout(()=>{if(c!==prox){clearTimeout(agenda);prox=null;troca(c);}},300);}
       };
       ws.onclose=()=>{ok=false;setTimeout(conn,3000);};ws.onerror=()=>{try{ws.close();}catch(e){}};
     }
