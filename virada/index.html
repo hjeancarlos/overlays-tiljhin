@@ -72,7 +72,7 @@ const placa=$('placa');
 const num=(k,d)=>isNaN(parseFloat(q.get(k)))?d:parseFloat(q.get(k));
 const CAM=q.get('modo')==='cam';
 if(CAM)stage.classList.add('cam');
-const TAM=num('tam',CAM?.85:.75), X=num('x',CAM?1505:90), Y=num('y',CAM?440:36);
+const TAM=num('tam',CAM?.85:.75), X=num('x',CAM?1505:90), Y=num('y',CAM?408:36);
 Object.assign(placa.style,{left:X+'px',top:Y+'px',scale:TAM});
 function escala(){stage.style.transform='scale('+innerWidth/1920+')';}
 addEventListener('resize',escala);escala();
